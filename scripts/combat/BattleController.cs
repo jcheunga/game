@@ -716,7 +716,7 @@ public partial class BattleController : Node2D
 		var previewPosition = ResolveSpellPreviewPosition(spell, requestedTargetPosition);
 		var school = SpellSchool(spell.EffectType);
 		var valid = CanResolveSpellTarget(spell, previewPosition, out _);
-		var color = valid ? school.Tint : new Color("ff6a58");
+		var color = valid ? school.Tint : AccessiblePalette.Invalid;
 		var radius = Mathf.Max(18f, spell.Radius);
 
 		if (spell.EffectType == "war_cry")

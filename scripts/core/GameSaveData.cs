@@ -271,8 +271,6 @@ public sealed class GameSaveData
     // v38: Accessibility
     public string ColorblindMode { get; set; } = "none";
     public bool ReducedMotion { get; set; }
-    public bool AutoBattleEnabled { get; set; }
-    public bool LargeTextMode { get; set; }
 
     // v39: Campaign Momentum
     public int CampaignMomentumStacks { get; set; }

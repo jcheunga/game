@@ -86,7 +86,7 @@ public partial class SaveRoundTripReview : Node
         state.SetShowDevUi(false); state.SetShowFpsCounter(false); state.SetAudioMuted(true);
         state.SetEffectsVolumePercent(31); state.SetAmbienceVolumePercent(32); state.SetMusicVolumePercent(33);
         state.SetFontSizeOffset(2); state.SetHighContrast(true); state.SetShowHints(false);
-        state.SetColorblindMode("deuteranopia"); state.SetReducedMotion(true); state.SetAutoBattle(true); state.SetLargeTextMode(true);
+        state.SetColorblindPalette(true); state.SetReducedMotion(true);
         state.SetCrashReportingConsent(true); state.SetAnalyticsConsent(true);
         state.SetDeveloperBattleSpeed(2f);
         state.SetSelectedStage(12);

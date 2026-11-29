@@ -120,6 +120,7 @@ public partial class SettingsMenu : RoyalScreen
                 }, state.GetDifficulty().Description);
                 yield return new SwitchRow("eye", "Reduced motion", () => state.ReducedMotion, state.SetReducedMotion);
                 yield return new SwitchRow("flame", "High contrast", () => state.HighContrast, state.SetHighContrast);
+                yield return new SwitchRow("flag", "Colour-blind palette", () => state.ColorblindPalette, state.SetColorblindPalette);
                 yield return new SwitchRow("clock", "FPS counter", () => state.ShowFpsCounter, state.SetShowFpsCounter);
                 yield return new ChoiceRow("map", "Language", () => state.Language.ToUpperInvariant(), () =>
                 {

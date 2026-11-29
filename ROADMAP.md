@@ -327,7 +327,7 @@ The non-art production polish pass now covers save recovery and account-safe pre
 | Unit Awakening (1-5 stars via tokens, capped stat bonuses) | Implemented | Progression → Awakening; token training and battle-stat preview |
 | Collection Milestones (24 milestones across 6 categories) | Implemented | Progression → Collection; current roster totals and persistent claims |
 | Battle Mutators (12 gameplay modifiers, reward multiplier) | Logic only | `BattleMutatorCatalog`; no mutator toggles |
-| Colorblind, auto-battle and large-text modes | Logic only | Save fields and setters only; no settings toggles |
+| Colour-blind palette | Implemented | Settings → Gameplay → Colour-blind palette: ally health bars blue and foe bars orange, stat gains blue and losses orange, untargetable spots grey (`AccessiblePalette`). Auto-battle was dropped for good (Crownroad is a skill game) and large text is covered by Text size |
 | Server (Docker + CI + admin dashboard + backups) | Ready to deploy | `cd server && docker compose up -d` |
 | Unit sprites (all 52 units, Blender-rendered) | Implemented | `assets/units/{unit_id}.png` + `.json` from [art/remaster](art/remaster/README.md); `{visual_class}.png` is the fallback |
 | Battle backdrops (far/mid/near parallax per zone) | Implemented | `assets/world/backdrops/{zone}.json` + `{zone}_far.png`, `{zone}_mid.png`, `{zone}.png`; per-stage plates and `assets/backgrounds/{terrain_id}.png` are fallbacks |

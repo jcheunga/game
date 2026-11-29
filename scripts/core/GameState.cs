@@ -282,10 +282,10 @@ public partial class GameState : Node
 	// Battle Mutators
 
 	// Accessibility
+	/// <summary>"none", or "red_green" for the colour-blind palette (AccessiblePalette): allies blue, foes orange.</summary>
 	public string ColorblindMode { get; private set; } = "none";
+	public bool ColorblindPalette => ColorblindMode != "none";
 	public bool ReducedMotion { get; private set; }
-	public bool AutoBattleEnabled { get; private set; }
-	public bool LargeTextMode { get; private set; }
 
 	public override void _EnterTree()
 	{
@@ -1540,8 +1540,6 @@ public partial class GameState : Node
 		var keepCollMilestones = new HashSet<string>(_claimedCollectionMilestoneIds, StringComparer.OrdinalIgnoreCase);
 		var keepColorblind = ColorblindMode;
 		var keepReducedMotion = ReducedMotion;
-		var keepAutoBattle = AutoBattleEnabled;
-		var keepLargeText = LargeTextMode;
 
 		// Reset campaign state
 		ResetAdventureProgress();
@@ -1615,8 +1613,6 @@ public partial class GameState : Node
 		foreach (var id in keepCollMilestones) _claimedCollectionMilestoneIds.Add(id);
 		ColorblindMode = keepColorblind;
 		ReducedMotion = keepReducedMotion;
-		AutoBattleEnabled = keepAutoBattle;
-		LargeTextMode = keepLargeText;
 
 		// Keep active deck if units are still owned
 		var validDeck = new List<string>();
@@ -3868,25 +3864,19 @@ public partial class GameState : Node
 
 	public void SetColorblindMode(string mode)
 	{
-		ColorblindMode = mode ?? "none";
+		ColorblindMode = NormalizeColorblindMode(mode);
 		Persist();
 	}
+
+	public void SetColorblindPalette(bool enabled) => SetColorblindMode(enabled ? "red_green" : "none");
+
+	// Older saves could hold any label; anything but "none" means the palette is on.
+	private static string NormalizeColorblindMode(string mode) =>
+		string.IsNullOrWhiteSpace(mode) || mode.Trim().Equals("none", StringComparison.OrdinalIgnoreCase) ? "none" : "red_green";
 
 	public void SetReducedMotion(bool enabled)
 	{
 		ReducedMotion = enabled;
-		Persist();
-	}
-
-	public void SetAutoBattle(bool enabled)
-	{
-		AutoBattleEnabled = enabled;
-		Persist();
-	}
-
-	public void SetLargeTextMode(bool enabled)
-	{
-		LargeTextMode = enabled;
 		Persist();
 	}
 
@@ -4321,8 +4311,6 @@ public partial class GameState : Node
 		// v38
 		ColorblindMode = "none";
 		ReducedMotion = false;
-		AutoBattleEnabled = false;
-		LargeTextMode = false;
 		_campaignMomentumStacks = 0;
 
 		// v37
@@ -5037,10 +5025,8 @@ public partial class GameState : Node
 		// v38: Accessibility
 		if (saved.Version >= 38)
 		{
-			ColorblindMode = saved.ColorblindMode?.Trim() ?? "none";
+			ColorblindMode = NormalizeColorblindMode(saved.ColorblindMode);
 			ReducedMotion = saved.ReducedMotion;
-			AutoBattleEnabled = saved.AutoBattleEnabled;
-			LargeTextMode = saved.LargeTextMode;
 		}
 
 		// Won stages are charted, so the atlas tiles load once the stars are in.
@@ -5299,8 +5285,6 @@ public partial class GameState : Node
 			// v38
 			ColorblindMode = ColorblindMode ?? "none",
 			ReducedMotion = ReducedMotion,
-			AutoBattleEnabled = AutoBattleEnabled,
-			LargeTextMode = LargeTextMode,
 
 			// v39
 			CampaignMomentumStacks = _campaignMomentumStacks,

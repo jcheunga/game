@@ -216,11 +216,11 @@ public partial class BattleController
         _cardDragGhost.Visible = _cardDragging;
         if (!_cardDragging) return;
         var valid = CardDropAt(_cardPointerPosition, out _, out var reason);
-        // Red means a release cancels: the card goes back to the hand and nothing is spent.
-        _cardDragPortrait.Modulate = valid ? new Color("d8ffebcc") : new Color(1f, .3f, .24f, .85f);
+        // A red tint (grey with the colour-blind palette) means a release cancels: the card goes back to the hand and nothing is spent.
+        _cardDragPortrait.Modulate = valid ? new Color("d8ffebcc") : AccessiblePalette.InvalidDrag;
         _cardDragHint.Text = valid ? "Release · " + _dragSpell.DisplayName : reason;
         if (valid) _cardDragHint.RemoveThemeColorOverride("font_color");
-        else _cardDragHint.AddThemeColorOverride("font_color", new Color("ff8a78"));
+        else _cardDragHint.AddThemeColorOverride("font_color", AccessiblePalette.InvalidText);
         var scale = 1.4f;    // a touch drag: the card rides above the finger, large enough to see past it
         _cardDragGhost.Scale = Vector2.One * scale;
         var size = _cardDragGhost.Size * scale;

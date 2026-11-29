@@ -36,8 +36,14 @@ public partial class UiReviewSmoke
             var textButton = Walk(settings).OfType<Button>().Single(b => b.AccessibilityName == "Text size");
             await TapModal(textButton);
             Check(state.FontSizeOffset == 2 && ReadingText.Size(20) == 22, "Reading-size control changes actual description text");
+            // The colour-blind palette swaps the red-green pairs for blue and orange: allies blue, foes orange.
+            Check(!state.ColorblindPalette && HealthBarPainter.Friendly(false).G > HealthBarPainter.Friendly(false).B, "The colour-blind palette starts off, with green ally bars");
+            await TapModal(Walk(settings).OfType<Button>().Single(b => b.AccessibilityName == "Colour-blind palette"));
+            var ally = HealthBarPainter.Friendly(false); var foe = HealthBarPainter.Hostile(false);
+            Check(state.ColorblindPalette && ally.B > ally.R && ally.B > ally.G && foe.R > foe.G && foe.G > foe.B && AccessiblePalette.Better.B > AccessiblePalette.Better.R,
+                "The colour-blind palette switch turns ally bars blue, foe bars orange and stat gains blue");
             typeof(SettingsMenu).GetMethod("RestoreDefaults", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(settings, null);
-            Check(state.FontSizeOffset == 0 && !state.ShowFpsCounter, "Restore defaults resets reading size and keeps debug displays hidden");
+            Check(state.FontSizeOffset == 0 && !state.ShowFpsCounter && !state.ColorblindPalette, "Restore defaults resets reading size and the colour-blind palette, and keeps debug displays hidden");
             await Capture("02-settings"); home.CloseHomeModal();
             await Capture("03-clean-home");
             SceneRouter.Instance.GoToLoadout(); await LiveUiReview.Settle(this);

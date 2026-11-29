@@ -13,7 +13,6 @@ public partial class GameState
         SetFontSizeOffset(0);
         SetHighContrast(false);
         SetReducedMotion(false);
-        SetLargeTextMode(false);
         SetColorblindMode("none");
         SetShowDevUi(false);
         SetDeveloperMode(false);

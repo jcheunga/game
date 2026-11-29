@@ -54,6 +54,7 @@ public partial class HealthBarReview : Node2D
             {
                 await CaptureBattle(false);
                 await CaptureBattle(true);
+                await CaptureBattle(false, colorblind: true);
                 _gallery = true; QueueRedraw();
                 await Capture("health-bars-detail");
             }
@@ -64,9 +65,10 @@ public partial class HealthBarReview : Node2D
         GetTree().Quit(_failures == 0 ? 0 : 1);
     }
 
-    private async Task CaptureBattle(bool contrast)
+    private async Task CaptureBattle(bool contrast, bool colorblind = false)
     {
         GameState.Instance.SetHighContrast(contrast);
+        GameState.Instance.SetColorblindPalette(colorblind);
         GameState.Instance.SetSelectedStage(1);
         GameState.Instance.PrepareCampaignBattle();
         var battle = GD.Load<PackedScene>("res://scenes/Battle.tscn").Instantiate<BattleController>();
@@ -85,7 +87,8 @@ public partial class HealthBarReview : Node2D
             if (ratios[i] < 1) unit.TakeDamage(unit.MaxHealth * (1 - ratios[i]) / unit.DamageTakenScale);
         }
         await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
-        await Capture(contrast ? "health-bars-high-contrast" : "health-bars-in-battle");
+        await Capture(colorblind ? "health-bars-colour-blind" : contrast ? "health-bars-high-contrast" : "health-bars-in-battle");
+        GameState.Instance.SetColorblindPalette(false);
         battle.QueueFree();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }

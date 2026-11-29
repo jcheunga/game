@@ -130,7 +130,7 @@ public partial class ProgressionMenu : RoyalBoard
             if (!changed) continue;
             Image("icon-chevron-right", new Rect2(room.Position.X + 228, y + pitch / 2 - 8, 10, 16), new Color(1, 1, 1, .6f));
             var better = lower ? then < now : then > now;
-            Serif(then.ToString(format) + suffix, new Rect2(room.Position.X + 246, y, room.Size.X - 246, pitch), 20, better ? Green : new Color("e2ac91"), weight: 700);
+            Serif(then.ToString(format) + suffix, new Rect2(room.Position.X + 246, y, room.Size.X - 246, pitch), 20, better ? AccessiblePalette.Better : AccessiblePalette.Worse, weight: 700);
         }
         // The stat limits explain a smaller rise than the star promises; the first one is shown.
         if (preview.Limits.Count > 0)

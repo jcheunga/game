@@ -38,9 +38,9 @@ public static class HealthBarPainter
 {
     private static Texture2D _frame;
     private static Texture2D _fill;
-    // The clean-steel concept: teal-green allies, brick-red enemies.
-    public static Color Friendly(bool highContrast) => new(highContrast ? "78e3ff" : "47b88d");
-    public static Color Hostile(bool highContrast) => new(highContrast ? "ffbe6a" : "cf4636");
+    // The clean-steel concept: teal-green allies, brick-red enemies (blue and orange with the colour-blind palette).
+    public static Color Friendly(bool highContrast) => highContrast ? new Color("78e3ff") : AccessiblePalette.Ally;
+    public static Color Hostile(bool highContrast) => highContrast ? new Color("ffbe6a") : AccessiblePalette.Foe;
 
     public static Rect2 Well(Rect2 bounds)
     {

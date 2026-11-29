@@ -52,7 +52,7 @@ public static class ArmoryDetailUi
             var current=RealmUi.Label(oldText,20);current.AutowrapMode=TextServer.AutowrapMode.Off;table.AddChild(current);
             var next=RealmUi.Label(newText+gain,20);next.AutowrapMode=TextServer.AutowrapMode.Off;
             next.AccessibilityName=$"{row.Label}: {oldText} → {newText}";
-            if(changed)next.AddThemeColorOverride("font_color",(row.LowerBetter?delta<0:delta>0)?new Color("bad394"):new Color("e2ac91"));
+            if(changed)next.AddThemeColorOverride("font_color",(row.LowerBetter?delta<0:delta>0)?AccessiblePalette.Better:AccessiblePalette.Worse);
             table.AddChild(next);
         }
         return table;

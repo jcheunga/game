@@ -143,7 +143,9 @@ public partial class MapMenu : Control
         var tile = AdventureTileCatalog.Find(_activeMapId, _selected.Id);
         _mapTitle.Text = RouteCatalog.Get(_activeMapId).Title.Replace("'", "’");
         RefreshZoneNavigation();
-        _resources.SetValues(state.Gold.ToString("N0"), $"{state.Food} / {GameState.FoodRechargeCap}", state.TotalStarsEarned.ToString());
+        var zone = CampaignPacing.Zone(GameData.GetStagesForMap(_activeMapId).Min(s => s.StageNumber));
+        _resources.SetValues(state.Gold.ToString("N0"), $"{state.Food} / {GameState.FoodRechargeCap}", $"{state.ZoneStars(zone)}/30");
+        RefreshZoneStars();
         _foodHint.TooltipText = state.FoodRechargeText;
         RefreshPlayerCard();
         if (_developerPanel != null) _developerPanel.Visible = state.DeveloperModeEnabled;

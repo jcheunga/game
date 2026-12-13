@@ -15,6 +15,36 @@ public partial class LoadoutMenu : RoyalScreen
 
     private static RoyalSpec Spec => RoyalSpec.For("preparation");
 
+    /// <summary>
+    /// The stage's second and third stars under the objective (the first is winning, which the objective states): a
+    /// star lit where the stage already holds it, and the goal in short. The tip names all three in full.
+    /// </summary>
+    private Control GoalRow(Vector2 at, float width)
+    {
+        var goals = StageGoals.For(_stage.StageNumber);
+        var held = GameState.Instance.GetStageGoals(_stage.StageNumber);
+        var labels = StageGoals.Labels(goals);
+        var row = new HBoxContainer { Name = "StageGoals", Position = at, Size = new Vector2(width, 26), MouseFilter = MouseFilterEnum.Pass,
+            TooltipText = $"Stars: {labels[0]} · {labels[1]} · {labels[2]}" };
+        row.AddThemeConstantOverride("separation", 5);
+        void Goal(int flag, string text)
+        {
+            if (row.GetChildCount() > 0) row.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0), MouseFilter = MouseFilterEnum.Ignore });
+            row.AddChild(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                Texture = RoyalKit.Texture("result-star"), CustomMinimumSize = new Vector2(22, 22), SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                SelfModulate = (held & flag) != 0 ? Colors.White : new Color(.25f, .2f, .16f, .55f), MouseFilter = MouseFilterEnum.Ignore,
+                TextureFilter = TextureFilterEnum.LinearWithMipmaps });
+            var label = RoyalText.Paragraph(text, 15, new Color("31261b"));
+            label.AddThemeColorOverride("font_shadow_color", Colors.Transparent);
+            label.AutowrapMode = TextServer.AutowrapMode.Off;
+            label.VerticalAlignment = VerticalAlignment.Center;
+            row.AddChild(label);
+        }
+        Goal(StageGoals.Swift, $"Under {StageGoals.Clock(goals.SwiftSeconds)}");
+        Goal(StageGoals.Challenge, StageGoals.ShortLabels(goals)[2]);
+        return row;
+    }
+
     public override void _Process(double delta)
     {
         if (_deployButton == null) return;
@@ -73,10 +103,11 @@ public partial class LoadoutMenu : RoyalScreen
         var where = $"{route.Title} · Stage {_stage.StageNumber} · {_stage.StageName}";
         if (line.GetThemeFont("font").GetStringSize(where, fontSize: ReadingText.PhoneBody).X > line.Size.X)
             where = $"Stage {_stage.StageNumber} · {_stage.StageName}";
-        line.Text = where + "\nTap the picture for battle tips";
+        line.Text = where;
         line.AddThemeConstantOverride("line_spacing", -2);
-        RoyalText.FitLines(line, 2);
+        RoyalText.FitLines(line, 1);
         layer.AddChild(line);
+        layer.AddChild(GoalRow(new Vector2(line.Position.X, line.Position.Y + 24), line.Size.X));
         layer.AddChild(RoyalKit.Image("coin-heap", spec.Rect("mission.reward.coins")));
         layer.AddChild(spec.Label("mission.reward.caption", "VICTORY REWARD", 200));
         var reward = _stage.RewardFood > 0 ? $"{_stage.RewardGold:N0} GOLD · {_stage.RewardFood} FOOD" : $"{_stage.RewardGold:N0} GOLD";

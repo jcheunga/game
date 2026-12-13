@@ -299,6 +299,7 @@ The non-art production polish pass now covers save recovery and account-safe pre
 |--------|--------|-----------|
 | 32 core recruits + 5 retained ownership IDs, 42 utility cards, 59 ordinary enemies, 14 bosses | Implemented | All in `data/units.json`, `data/spells.json` |
 | 100 campaign stages (10 zones × 10, zone boss in slot 10) | Implemented | All in `data/stages.json` |
+| Stage goals and star chests (win · win in time · wagon unscathed or a deploy limit; goal gold, loss gold, three chests a zone) | Implemented | Shown on battle prep, in the battle HUD and on the result board; see docs/STAGE_GOALS.md |
 | Relic Forge (dismantle, fuse 3-to-1, craft with shards + gold) | Implemented | Forge menu from Main Menu |
 | Unit Promotion (elite rank at level 5, second equipment slot) | Implemented | Promote from Armory unit cards |
 | Expeditions (3 slots, 30/60/120 min, gold/food/relic rewards) | Implemented | Expeditions menu from Main Menu |

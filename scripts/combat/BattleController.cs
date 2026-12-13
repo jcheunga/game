@@ -443,6 +443,7 @@ public partial class BattleController : Node2D
 
 		_playerDeployments = 0;
 		_enemyDefeats = 0;
+		ResetGoalTracking();
 		_raidDamage = 0f;
 		_unitDamageDealt.Clear();
 		_spellsCast = 0;
@@ -2294,6 +2295,7 @@ public partial class BattleController : Node2D
 			var busDamage = Mathf.Max(1f, damage * busArmorScale * BaseWeaponCatalog.ArmorScale(_wagonArmorLevel));
 			_playerBaseHealth -= busDamage;
 			RegisterPlayerHullDamage(busDamage);
+			if (IsInstanceValid(attacker) && attacker.CombatLifetime == attackerLifetime) RecordWagonDamage(attacker.DefinitionId, busDamage);
 			if (_endlessDamageReflectRatio > 0.01f && IsInstanceValid(attacker) && attacker.CombatLifetime == attackerLifetime && !attacker.IsDead)
 			{
 				var reflected = attacker.TakeDamage(busDamage * _endlessDamageReflectRatio);
@@ -6197,6 +6199,10 @@ public partial class BattleController : Node2D
 		if (playerWon && _enemyBaseHealth <= 0f) CollapseStronghold();
 		_endStarRating.Visible = !IsEndlessMode;
 		_endStarRating.Stars = StageStarScore.Evaluate(playerWon, _playerBaseHealth, _playerBaseMaxHealth, _playerHullTookDamage);
+		// A campaign stage's stars are its goals: this run's count shows on the board.
+		var goalsMet = IsCampaignMode ? StageGoals.Evaluate(_stageGoals, GoalRun(playerWon)) : -1;
+		if (goalsMet >= 0) _endStarRating.Stars = StageGoals.Count(goalsMet);
+		_goalsMetAtEnd = goalsMet;
 
 		if(IsBossRushMode)
 		{
@@ -6319,7 +6325,7 @@ public partial class BattleController : Node2D
 			var evaluation = StageObjectives.EvaluateBattle(_stageData, stageResult, true);
 			var rewardGold = IsCampaignMode ? _stageData.RewardGold : IsTowerMode ? ChallengeTowerCatalog.GetFloor(GameState.Instance.SelectedTowerFloor)?.RewardGold ?? 0 : 0;
 			var rewardFood = IsCampaignMode ? _stageData.RewardFood : IsTowerMode ? ChallengeTowerCatalog.GetFloor(GameState.Instance.SelectedTowerFloor)?.RewardFood ?? 0 : 0;
-			if (IsCampaignMode) GameState.Instance.ApplyVictory(_stage, rewardGold, rewardFood, evaluation.StarsEarned);
+			if (IsCampaignMode) GameState.Instance.ApplyVictory(_stage, rewardGold, rewardFood, evaluation.StarsEarned, goalsMet);
 			if (IsArenaMode && GameState.Instance.SelectedArenaOpponent != null)
 			{
 				GameState.Instance.ApplyArenaResult(true, GameState.Instance.SelectedArenaOpponent.ArenaRating);
@@ -6366,8 +6372,8 @@ public partial class BattleController : Node2D
 			{
 				GameState.Instance.ApplyArenaResult(false, GameState.Instance.SelectedArenaOpponent.ArenaRating);
 			}
-			if (IsCampaignMode) GameState.Instance.ApplyDefeat(_stage);
-			PresentResult(false, "Defeat", IsCampaignMode ? DefeatProgress() : "");
+			if (IsCampaignMode) GameState.Instance.ApplyDefeat(_stage, DefeatGold());
+			PresentResult(false, "Defeat", IsCampaignMode ? DefeatProgress() : "", IsCampaignMode ? DefeatAdvice() : "");
 			SetStatus("The war wagon was overrun. Regroup.");
 		}
 

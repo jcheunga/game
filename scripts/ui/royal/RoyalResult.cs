@@ -12,7 +12,12 @@ public partial class RoyalResult : Control
     public bool Won;
     public string Title = "Victory";
     public string Detail = "";
+    /// <summary>A defeat's second line: what broke the wagon and how to counter it. Replaces the empty stars.</summary>
+    public string Advice = "";
     public int Stars;
+    /// <summary>A campaign stage's goals (StageGoals), in star order: each star lights for a goal this battle met.</summary>
+    public Goal[] Goals;
+    public readonly record struct Goal(string Label, bool Met, bool Held);
     public IReadOnlyList<BattleReward> Rewards = Array.Empty<BattleReward>();
     public string LeaveText = MapNavigation.Caption, RetryText = "Restart";
     public string RetryIcon = "icon-restart";
@@ -43,6 +48,7 @@ public partial class RoyalResult : Control
     private static (string Icon, string Caption) TileArt(BattleReward reward) => reward.Kind switch
     {
         "gold" => ("reward-gold", "GOLD"),
+        "chest" => ("", "STAR CHEST"),
         "food" => ("reward-rations", "RATIONS"),
         "shards" => ("reward-shards", "SHARDS"),
         "season_xp" => ("reward-season", "SEASON"),
@@ -63,6 +69,7 @@ public partial class RoyalResult : Control
         {
             "relic" => ShopMenu.RelicArt(GameData.GetEquipment(reward.ItemId)),
             "spell" => GameData.TryGetSpell(reward.ItemId) is { } spell ? UiArtLoader.TryLoadSpellIcon(spell) : null,
+            "chest" => RoyalArt.Load("res://assets/ui/royal/items/store_gold_chest.png"),
             _ => GameData.TryGetUnit(reward.ItemId) is { } unit ? UnitFigure.For(unit) : null
         };
     }
@@ -73,12 +80,17 @@ public partial class RoyalResult : Control
         var title = spec.Label("title", Title, 600);
         if (!Won) { title.Gold = false; title.Ink = new Color("e2a597"); }
         canvas.AddChild(title);
+        var advice = !Won && Advice.Length > 0;
         var starLeft = spec.Rect("star.1"); var starPitch = spec.Rect("star.2").Position.X - starLeft.Position.X;
-        for (var i = 0; i < 3; i++)
-            canvas.AddChild(RoyalKit.Image("result-star", new Rect2(starLeft.Position + new Vector2(i * starPitch, 0), starLeft.Size),
-                i < Stars ? Colors.White : new Color(.22f, .2f, .2f, .85f)));
-        canvas.AddChild(RoyalKit.Image("result-diamond", spec.Rect("stars.diamond.left")));
-        canvas.AddChild(RoyalKit.Image("result-diamond", spec.Rect("stars.diamond.right")));
+        if (!advice)
+        {
+            for (var i = 0; i < 3; i++)
+                canvas.AddChild(RoyalKit.Image("result-star", new Rect2(starLeft.Position + new Vector2(i * starPitch, 0), starLeft.Size),
+                    (Goals != null ? i < Goals.Length && Goals[i].Met : i < Stars) ? Colors.White : StarDim));
+            canvas.AddChild(RoyalKit.Image("result-diamond", spec.Rect("stars.diamond.left")));
+            canvas.AddChild(RoyalKit.Image("result-diamond", spec.Rect("stars.diamond.right")));
+        }
+        if (Goals != null) BuildGoalLine(canvas);
 
         var tiles = Rewards.Where(r => r.Amount > 0 && r.Kind is not ("mastery" or "player_xp")).Take(4).ToList();
         var mastery = Rewards.Where(r => r.Kind == "mastery" && GameData.PlayerRosterIds.Contains(r.ItemId)).ToList();
@@ -116,7 +128,18 @@ public partial class RoyalResult : Control
             none.Align = HorizontalAlignment.Center;
             RoyalText.Place(canvas, none, 340, cards ? 286 : 320, 600, 40);
         }
-        else if (Detail.Length > 0)
+        else if (advice)
+        {
+            // A defeat has no stars to show: its tally and the advice take their place under the title.
+            var line = RoyalText.Serif(Detail, 20, new Color("e6d9be"), 500);
+            line.Align = HorizontalAlignment.Center;
+            RoyalText.Place(canvas, line, 340, 172, 600, 26);
+            var tip = RoyalText.Paragraph(Advice, 20, new Color("f3d48a"), 500, HorizontalAlignment.Center);
+            tip.Name = "DefeatAdvice";
+            RoyalText.Place(canvas, tip, 330, 200, 620, 52);
+            RoyalText.FitLines(tip, 2);
+        }
+        else if (Detail.Length > 0 && Goals == null)
         {
             var line = RoyalText.Serif(Detail, 18, new Color("e6d9be"), 500);
             line.Align = HorizontalAlignment.Center;
@@ -164,6 +187,34 @@ public partial class RoyalResult : Control
     }
 
     private const int ActionSize = 22;
+    private static readonly Color StarDim = new(.22f, .2f, .2f, .85f);
+
+    /// <summary>
+    /// The goals under the stars, one small star and a short label each: gold for a goal met this battle, faint for
+    /// one the stage already held from an earlier run, dark for one still to earn.
+    /// </summary>
+    private void BuildGoalLine(Control canvas)
+    {
+        var row = new HBoxContainer { Name = "ResultGoals", MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
+        row.AddThemeConstantOverride("separation", 6);
+        for (var i = 0; i < Goals.Length; i++)
+        {
+            var goal = Goals[i];
+            if (i > 0) row.AddChild(new Control { CustomMinimumSize = new Vector2(18, 0), MouseFilter = MouseFilterEnum.Ignore });
+            var tint = goal.Met ? Colors.White : goal.Held ? new Color(1, 1, 1, .55f) : StarDim;
+            row.AddChild(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                Texture = RoyalKit.Texture("result-star"), CustomMinimumSize = new Vector2(22, 22), SelfModulate = tint,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps });
+            var label = new Label { Text = goal.Label, VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+            label.AddThemeFontOverride("font", RoyalFonts.Body(500));
+            label.AddThemeFontSizeOverride("font_size", ReadingText.PhoneBody);
+            label.AddThemeColorOverride("font_color", goal.Met ? new Color("f6e6c3") : new Color("a39a8c"));
+            label.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, .55f));
+            label.AddThemeConstantOverride("shadow_offset_y", 1);
+            row.AddChild(label);
+        }
+        RoyalText.Place(canvas, row, 290, 229, 702, 26);
+    }
 
     /// <summary>The whole gold tile is the button (a fingertip's size): its caption offers ×2 for an ad, then says it's done.</summary>
     private void OfferDoubleGold(Control canvas, Rect2 rect, int gold, RoyalLabel amount, RoyalLabel caption)

@@ -838,24 +838,30 @@ public partial class GameState : Node
 		Persist();
 	}
 
-	public string ApplyVictory(int stage, int rewardGold, int rewardFood, int starsEarned)
+	/// <param name="goalsMet">A campaign win's StageGoals flags: they set the stars it earns, add to the stage's goals and
+	/// raise its gold (StageGoals.GoldScale). Left at -1, <paramref name="starsEarned"/> is recorded as it is.</param>
+	public string ApplyVictory(int stage, int rewardGold, int rewardFood, int starsEarned, int goalsMet = -1)
 	{
 		var diff = GetDifficulty();
-		rewardGold = Godot.Mathf.RoundToInt(Math.Max(0, rewardGold) * diff.GoldRewardScale * GetPrestigeGoldBonus());
+		var goals = goalsMet >= 0 && CurrentBattleMode == BattleRunMode.Campaign;
+		if (goals) starsEarned = StageGoals.Count(goalsMet);
+		rewardGold = Godot.Mathf.RoundToInt(Math.Max(0, rewardGold) * diff.GoldRewardScale * GetPrestigeGoldBonus() * (goals ? StageGoals.GoldScale(goalsMet) : 1f));
 		rewardFood = Godot.Mathf.RoundToInt(Math.Max(0, rewardFood) * diff.FoodRewardScale * GetPrestigeFoodBonus());
 		var firstClear = CurrentBattleMode == BattleRunMode.Campaign && GetStageStars(stage) <= 0;
 		if (CurrentBattleMode == BattleRunMode.Campaign) rewardGold = SettleGrudge(stage, firstClear, rewardGold);
 		Gold += rewardGold;
 		Food += rewardFood;
 		if (firstClear) { Food += CampaignFirstClearFood; rewardFood += CampaignFirstClearFood; }
-		var bestStars = RecordStageStars(stage, starsEarned);
+		var bestStars = goals ? RecordStageGoals(stage, goalsMet) : RecordStageStars(stage, starsEarned);
+		var chestSummary = goals ? OpenStarChests(stage) : "";
 		if (CurrentBattleMode == BattleRunMode.Campaign) RevealAdventureStageVictory(stage);
-		var progressionRewardSummary = ClaimCampaignProgressionRewards(stage, starsEarned);
+		// A stage's mastery shards come when it holds all three stars, whichever runs earned them.
+		var progressionRewardSummary = ClaimCampaignProgressionRewards(stage, goals ? bestStars : starsEarned);
 		if (CurrentBattleMode == BattleRunMode.Campaign) UnlockNextStageInternal(stage);
 		var districtRewardSummary = TryClaimDistrictRewardForStage(stage);
 		var scoutRewardSummary = TryClaimCampaignScoutCache(firstClear, starsEarned);
 		var momentumSummary = UpdateCampaignMomentumAfterVictory(starsEarned);
-		var extraRewardSummary = BuildCombinedCampaignBonusSummary(progressionRewardSummary, districtRewardSummary, scoutRewardSummary, momentumSummary);
+		var extraRewardSummary = BuildCombinedCampaignBonusSummary(progressionRewardSummary, districtRewardSummary, scoutRewardSummary, momentumSummary, chestSummary);
 		var boss = GameData.GetStagesForMap(GameData.GetStage(stage).MapId).Max(x => x.StageNumber);
 		var nextStageHint = GetAdventureBossRemainingLeaders(boss) == 0 && GetStageStars(boss) == 0
 			? " The district boss gate is open. Challenge its ruler when you are ready."
@@ -873,8 +879,10 @@ public partial class GameState : Node
 		return extraRewardSummary;
 	}
 
-	public void ApplyDefeat(int stage)
+	/// <param name="gold">What the lost battle pays for the foes it cut down (BattleController.DefeatGold).</param>
+	public void ApplyDefeat(int stage, int gold = 0)
 	{
+		Gold += Math.Max(0, gold);
 		if (CurrentBattleMode == BattleRunMode.Campaign) RecordGrudge(stage);
 		var momentumSummary = BreakCampaignMomentum();
 		LastResultMessage = $"Stage {stage} failed. The war wagon line was overrun." +
@@ -5171,6 +5179,8 @@ public partial class GameState : Node
 			StageStars = _stageStars.ToArray(),
 			ClaimedProgressionMilestones = _claimedProgressionMilestones.OrderBy(x => x).ToArray(),
 			ClaimedStageMasteryRewards = _claimedStageMasteryRewards.OrderBy(x => x).ToArray(),
+			StageGoals = SaveStageGoals(),
+			OpenedStarChests = _openedStarChests.OrderBy(id => id, StringComparer.Ordinal).ToArray(),
 			UnitLevels = new Dictionary<string, int>(_unitUpgradeLevels),
 			SpellLevels = new Dictionary<string, int>(_spellUpgradeLevels),
 			BaseUpgradeLevels = new Dictionary<string, int>(_baseUpgradeLevels),

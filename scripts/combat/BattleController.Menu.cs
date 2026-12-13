@@ -48,6 +48,7 @@ public partial class BattleController
         _manaBar = Meter("mana", "hud-courage", "hud-fill-mana", "Mana", "hud-mana");
         _hudBanner = RoyalKit.Image("hud-banner", spec.Rect("banner"));
         meters.AddChild(_hudBanner);
+        BuildGoalTracker(meters);
 
         _goldReadout = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         _goldReadout.AddThemeConstantOverride("separation", 14);

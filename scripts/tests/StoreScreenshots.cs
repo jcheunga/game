@@ -57,6 +57,7 @@ public partial class StoreScreenshots : Node
             if (Want("caravan")) await Caravan();
             if (Want("store")) await Storehouse();
             if (_only != null && _only.Contains("spells")) await Spells(); // review only, not a store shot
+            if (_only != null && _only.Contains("goals")) await Goals(); // review only: the stage goals on prep, in battle and after
         }
         catch (Exception ex) { GD.PushError(ex.ToString()); code = 1; }
         Engine.TimeScale = 1;
@@ -437,6 +438,45 @@ public partial class StoreScreenshots : Node
         await Wait(double.Parse(Arg("--victory-wait=") ?? "2.2"));
         await Capture("06-victory");
         await CloseBattle();
+    }
+
+    // Review only: the stage goals on the preparation card, the tracker in battle, and the result boards that show them.
+    private async Task Goals()
+    {
+        SetDeck(new[] { "player_paladin", "player_defender", "player_ranger", "player_breacher" }, new[] { "spell_meteor", "spell_lightning_strike" });
+        GameState.Instance.SetSelectedStage(14);
+        await LiveUiReview.Open(this, "LoadoutMenu");
+        await Wait(1);
+        await Capture("goals-1-preparation");
+        // A wagon stage (22) shows the wagon challenge; stage 14 counts deployments.
+        foreach (var (stage, name) in new[] { (14, "goals-2-battle"), (22, "goals-3-battle-wagon") })
+        {
+            var battle = await OpenBattle(stage);
+            var (_, _, _, right) = Band(battle);
+            await Clash(battle, right - 200, 420, 5, 3, 2f, .6);
+            Write(battle, "_elapsed", 96f);
+            Write(battle, "_playerDeployments", 11);
+            await Wait(.5);
+            await Capture(name);
+            if (stage == 14)
+            {
+                Write(battle, "_elapsed", StageGoals.For(14).SwiftSeconds + 20f);
+                Write(battle, "_playerDeployments", 9);
+                Call(battle, "EndBattle", true);
+                await Wait(2.2);
+                await Capture("goals-4-victory");
+            }
+            else
+            {
+                Write(battle, "_enemyDefeats", 14);
+                Call(battle, "RecordWagonDamage", "enemy_hookblade_raider", 120f);
+                Call(battle, "RecordWagonDamage", "enemy_walker", 40f);
+                Call(battle, "EndBattle", false);
+                await Wait(2.2);
+                await Capture("goals-5-defeat");
+            }
+            await CloseBattle();
+        }
     }
 
     // 7. The caravan's Arcane Barrage raining on a packed host on King's Road.

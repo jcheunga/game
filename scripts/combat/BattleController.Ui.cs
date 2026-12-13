@@ -254,6 +254,7 @@ public partial class BattleController
 
 	private void UpdateHud()
 	{
+		UpdateGoalTracker();
 		_fpsLabel.Text = $"FPS: {Engine.GetFramesPerSecond()}";
         _goldAmount.Text = GameState.Instance.Gold.ToString("N0");
         _courageBar.AccessibilityName = $"Courage, {Mathf.FloorToInt(_courage)} of {Mathf.FloorToInt(_maxCourage)}";

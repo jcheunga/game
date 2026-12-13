@@ -58,10 +58,23 @@ public partial class MapMenu
         _hud.AddChild(_resources);
         _resources.Add(spec, "res", "gold", HomeMapArt.Icon("gold"), "Royal storehouse", () => SceneRouter.Instance.GoToCashShop(), "0,000");
         _foodHint = _resources.Add(spec, "res", "food", HomeMapArt.Icon("food"), "Refill food", () => SceneRouter.Instance.GoToCashShop(), "00 / 00");
-        _resources.Add(spec, "res", "stars", HomeMapArt.Icon("star"), "Player profile", () => SceneRouter.Instance.GoToProfile(), "000");
+        _starHint = _resources.Add(spec, "res", "stars", HomeMapArt.Icon("star"), "Zone stars", () => SceneRouter.Instance.GoToProfile(), "00/30");
     }
 
-    private Button _foodHint;
+    private Button _foodHint, _starHint;
+
+    /// <summary>The shown zone's stars out of 30, and its next star chest in the tip.</summary>
+    private void RefreshZoneStars()
+    {
+        var state = GameState.Instance;
+        var zone = CampaignPacing.Zone(GameData.GetStagesForMap(_activeMapId).Min(stage => stage.StageNumber));
+        var stars = state.ZoneStars(zone);
+        var next = state.NextStarChest(zone);
+        _starHint.TooltipText = next is { } chest
+            ? $"{stars} of 30 stars in this zone · star chest at {chest.Stars}: {chest.Gold:N0} gold" + (chest.Shards > 0 ? $" and {chest.Shards} relic shards" : "")
+            : $"{stars} of 30 stars in this zone · every star chest opened";
+        _starHint.AccessibilityName = _starHint.TooltipText;
+    }
 
     private void BuildZoneHeading(RoyalSpec spec)
     {

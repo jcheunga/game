@@ -11,6 +11,7 @@ public partial class GameState
     {
         _claimedProgressionMilestones.Clear();
         _claimedStageMasteryRewards.Clear();
+        ResetStageGoals();
     }
 
     private void LoadProgressionRewards(GameSaveData saved)
@@ -20,6 +21,7 @@ public partial class GameState
             if (CampaignProgressionCatalog.Get(stage) != null) _claimedProgressionMilestones.Add(stage);
         foreach (var stage in saved.ClaimedStageMasteryRewards ?? Array.Empty<int>())
             if (stage >= 1 && stage <= MaxStage) _claimedStageMasteryRewards.Add(stage);
+        LoadStageGoals(saved);
     }
 
     public string BuildProgressionRewardPreview(int stage)

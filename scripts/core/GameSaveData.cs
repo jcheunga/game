@@ -128,6 +128,10 @@ public sealed class GameSaveData
     public int[] StageStars { get; set; } = [];
     public int[] ClaimedProgressionMilestones { get; set; } = [];
     public int[] ClaimedStageMasteryRewards { get; set; } = [];
+    /// <summary>Per campaign stage, the StageGoals flags met on any run (index 0 is stage 1).</summary>
+    public int[] StageGoals { get; set; } = [];
+    /// <summary>Star chests opened, as "zone:stars".</summary>
+    public string[] OpenedStarChests { get; set; } = [];
     public Dictionary<string, int> UnitLevels { get; set; } = new();
     public Dictionary<string, int> SpellLevels { get; set; } = new();
     public Dictionary<string, int> BaseUpgradeLevels { get; set; } = new();

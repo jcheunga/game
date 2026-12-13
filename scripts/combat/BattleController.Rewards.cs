@@ -14,12 +14,12 @@ public partial class BattleController
     // and the two actions side by side. The detailed report stays out of the way.
     private RoyalResult _royalResult;
 
-    private void PresentResult(bool won, string title, string detail = "")
+    private void PresentResult(bool won, string title, string detail = "", string advice = "")
     {
         var rewards = BattleRewardUi.Earned(_battleRewardStart, GameState.Instance.BuildSaveData());
         if (!IsLanRaceMode && !IsOnlineRoomMode)
         {
-            PresentRoyalResult(won, title, detail, rewards);
+            PresentRoyalResult(won, title, detail, rewards, advice);
             return;
         }
         if (won)
@@ -83,7 +83,7 @@ public partial class BattleController
     }
 
     /// <summary>The approved victory board, used for every result except LAN and online rooms.</summary>
-    private void PresentRoyalResult(bool won, string title, string detail, System.Collections.Generic.List<BattleReward> rewards)
+    private void PresentRoyalResult(bool won, string title, string detail, System.Collections.Generic.List<BattleReward> rewards, string advice = "")
     {
         if (won)
             BattleSummaryData.Current = new BattleSummaryData {
@@ -93,10 +93,20 @@ public partial class BattleController
                 SeasonXPEarned = rewards.Where(reward => reward.Kind == "season_xp").Sum(reward => reward.Amount),
                 MasteryXPPerUnit = rewards.Where(reward => reward.Kind == "mastery").ToDictionary(reward => reward.ItemId, reward => reward.Amount)
             };
+        // A star chest the win opened gets a tile of its own, so its gold doesn't hide inside the stage's.
+        var chestGold = won && IsCampaignMode ? GameState.Instance.LastOpenedStarChests.Sum(chest => chest.Gold) : 0;
+        var goldReward = rewards.FindIndex(reward => reward.Kind == "gold");
+        if (chestGold > 0 && goldReward >= 0)
+        {
+            rewards = new System.Collections.Generic.List<BattleReward>(rewards);
+            var stageGold = rewards[goldReward].Amount - chestGold;
+            if (stageGold > 0) rewards[goldReward] = rewards[goldReward] with { Amount = stageGold }; else rewards.RemoveAt(goldReward);
+            rewards.Insert(System.Math.Max(0, goldReward + (stageGold > 0 ? 1 : 0)), new BattleReward("chest", "", chestGold));
+        }
         _royalResult?.QueueFree();
         _royalResult = new RoyalResult
         {
-            Won = won, Title = title, Detail = detail, Stars = won ? _endStarRating.Stars : 0, Rewards = rewards,
+            Won = won, Title = title, Detail = detail, Advice = advice, Stars = won ? _endStarRating.Stars : 0, Goals = won ? ResultGoals() : null, Rewards = rewards,
             LeaveText = _endSecondaryButton.Text, RetryText = IsCampaignMode ? "Restart" : _endPrimaryButton.Text,
             RetryFoodCost = IsCampaignMode ? GameState.Instance.GetStageEntryFoodCost(_stage) : 0,
             Leave = HandleEndPanelSecondaryAction, Retry = HandleEndPanelPrimaryAction

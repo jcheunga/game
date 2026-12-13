@@ -58,6 +58,7 @@ public partial class CombatReviewSmoke : Node
             ApplyTuningOverrides(args);
             if (args.Contains("--playthrough-sim")) await SimulatePlaythrough();
             else if (args.Contains("--campaign-fit")) await FitCampaignStrength();
+            else if (args.Contains("--goal-fit")) await FitStageGoals();
             else if (args.Contains("--production-polish")) await CheckProductionPolish();
             else if (args.Contains("--performance")) await ReviewCombatPerformance();
             else if (args.Contains("--stage-layout")) ExportStageLayoutReview();

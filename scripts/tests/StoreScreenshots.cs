@@ -58,6 +58,7 @@ public partial class StoreScreenshots : Node
             if (Want("store")) await Storehouse();
             if (_only != null && _only.Contains("spells")) await Spells(); // review only, not a store shot
             if (_only != null && _only.Contains("goals")) await Goals(); // review only: the stage goals on prep, in battle and after
+            if (_only != null && _only.Contains("orders")) await Orders(); // review only: the squad holding, then charging
         }
         catch (Exception ex) { GD.PushError(ex.ToString()); code = 1; }
         Engine.TimeScale = 1;
@@ -477,6 +478,32 @@ public partial class StoreScreenshots : Node
             }
             await CloseBattle();
         }
+    }
+
+    // Review only: a real battle on stage 3, its waves running, the squad held before the wagon and then charging.
+    private async Task Orders()
+    {
+        SetDeck(new[] { "player_peasant", "player_militia", "player_spear", "player_shooter" }, new[] { "spell_fireball" });
+        GameState.Instance.SetSelectedStage(3);
+        GameState.Instance.PrepareCampaignBattle();
+        await LiveUiReview.Open(this, "Battle");
+        var battle = (BattleController)GetTree().CurrentScene;
+        await Wait(1.5);
+        Resume(battle);
+        var deck = Read<BattleDeckState>(battle, "_deck");
+        foreach (var id in new[] { "player_spear", "player_peasant", "player_shooter", "player_militia" })
+        {
+            Write(battle, "_courage", 100f);
+            deck.ReduceCooldowns(1000);
+            Call(battle, "DeployPlayerUnit", GameData.GetUnit(id));
+            await Wait(1.2);
+        }
+        await Wait(12);
+        await Capture("orders-1-hold");
+        Call(battle, "ToggleSquadOrder");
+        await Wait(7);
+        await Capture("orders-2-charge");
+        await CloseBattle();
     }
 
     // 7. The caravan's Arcane Barrage raining on a packed host on King's Road.

@@ -17,6 +17,34 @@ public partial class CombatReviewSmoke
 
     private async Task CheckBattleCamera()
     {
+        // The whole battle fits on one screen: both strongholds in view, and nothing to pan.
+        var tuning = GameData.Combat;
+        {
+            var whole = await OpenBattle(1);
+            var view = Read<Camera2D>(whole, "_battleCamera");
+            view.ForceUpdateScroll();
+            var size = whole.GetViewportRect().Size;
+            Vector2 OnScreen(Vector2 world) => whole.GetGlobalTransformWithCanvas() * world;
+            var band = (tuning.BattlefieldTop + tuning.BattlefieldBottom) * .5f;
+            var wagon = OnScreen(new Vector2(tuning.PlayerBaseX, band));
+            var gate = OnScreen(new Vector2(tuning.EnemyBaseX, band));
+            Check(tuning.ViewWidth >= tuning.BattlefieldRight + tuning.BattlefieldLeft && wagon.X >= 0 && gate.X <= size.X,
+                "The whole field fits on one screen, the wagon and the stronghold both in view");
+            var resting = view.Position;
+            whole._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Factor = 1, Pressed = true, Position = new Vector2(600, 330) });
+            whole._UnhandledInput(new InputEventKey { Keycode = Key.End, Pressed = true });
+            Check(view.Position == resting, "With the whole field in view, the camera never pans");
+            await CloseBattle(whole);
+        }
+        // The panning below still serves a view set narrower than the field, so it is checked at one.
+        var shown = tuning.ViewWidth;
+        tuning.ViewWidth = 600f;
+        try { await CheckBattleCameraPanning(); }
+        finally { tuning.ViewWidth = shown; }
+    }
+
+    private async Task CheckBattleCameraPanning()
+    {
         var battle = await OpenBattle(1);
         var camera = Read<Camera2D>(battle, "_battleCamera");
         var tuning = GameData.Combat;

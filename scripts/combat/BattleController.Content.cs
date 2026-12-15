@@ -210,7 +210,7 @@ public partial class BattleController
                     var life=patient.CombatLifetime;
                     BeginContentCast(unit,.45f,()=>{
                         if (IsInstanceValid(patient) && patient.CombatLifetime==life && !patient.IsDead)
-                        { var healed=patient.Heal(5f*UnitBalance.DamageScale(unit.Level));ContentHealFx(unit,patient,healed);ApplyContentHealEquipment(unit,patient); }
+                        { var healed=patient.Heal(10f*UnitBalance.DamageScale(unit.Level));ContentHealFx(unit,patient,healed);ApplyContentHealEquipment(unit,patient); }
                     });
                 }
                 return true;
@@ -233,7 +233,7 @@ public partial class BattleController
                 {
                     unit.ContentCooldown=14;
                     unit.BeginCast(.6f);SpellVfx.Sigil(this,unit.Position,"holy",new Color("ffd77a"),40f,1f,.4f);
-                    foreach(var ally in NearbyContentUnits(unit.Team,unit.Position,50).Take(3)) { var healed=ally.Heal(7*UnitBalance.DamageScale(unit.Level));ContentHealFx(unit,ally,healed);ApplyContentHealEquipment(unit,ally); }
+                    foreach(var ally in NearbyContentUnits(unit.Team,unit.Position,50).Take(3)) { var healed=ally.Heal(14*UnitBalance.DamageScale(unit.Level));ContentHealFx(unit,ally,healed);ApplyContentHealEquipment(unit,ally); }
                 }
                 break;
             case "radiant_guard":
@@ -492,7 +492,10 @@ public partial class BattleController
             if(behavior=="siege_shot" && source.CommittedAttacks%4==0) penetration=.4f;
             if(target.Definition.ContentBehavior=="armor_facing" && (target.Team==Team.Enemy?source.Position.X>target.Position.X+2:source.Position.X<target.Position.X-2)) penetration=1;
             if(target.Definition.ContentBehavior=="armor_burn" && target.IsBurning) penetration=Math.Max(penetration,.4f);
+            if(source.Definition.SquadTag==SquadSynergyCatalog.BreachTag) penetration=Math.Max(penetration,UnitBalance.BreachArmorPierce);
         }
+        // Recon troops hunt the backline: archers, casters and engines take more from them.
+        if(validSource && source.Definition.SquadTag==SquadSynergyCatalog.ReconTag && target.UsesProjectile) damage*=UnitBalance.ReconHunterScale;
         if(target.Definition.ContentBehavior=="breakable_armor" && target.DirectHitsTaken<3)
         {
             damage*=.6f;

@@ -93,8 +93,18 @@ public static class UnitBalance
     // at about a fifth less strength. (It was 1.5% and 1% until November 2026, when training barely mattered.)
     public static float HealthScale(int level) => 1f + Math.Max(0, level - 1) * .045f;
     public static float DamageScale(int level) => 1f + Math.Max(0, level - 1) * .03f;
+    /// <summary>
+    /// Armor's share of a physical hit taken off: armor / (armor + ArmorHalfPoint), so 10 armor stops 20%, 20 stops
+    /// a third and 40 half. Steep enough that an armored wave shrugs off ordinary blades and asks for Breach troops
+    /// (which pierce BreachArmorPierce of it) or magic.
+    /// </summary>
     public static float PhysicalResistance(float armor, float points = 0f)
-        => Mathf.Clamp(100f * Math.Max(0f, armor) / (100f + Math.Max(0f, armor)) + points, 0f, 75f);
+        => Mathf.Clamp(100f * Math.Max(0f, armor) / (ArmorHalfPoint + Math.Max(0f, armor)) + points, 0f, 75f);
+    public const float ArmorHalfPoint = 40f;
+    /// <summary>The share of a target's armor a Breach troop's physical hits ignore.</summary>
+    public const float BreachArmorPierce = .6f;
+    /// <summary>Recon troops' damage against ranged foes (archers, casters, engines).</summary>
+    public const float ReconHunterScale = 1.5f;
     public static CombatDamageType ParseDamageType(string type) => type?.ToLowerInvariant() switch
     {
         "magic" or "magical" or "m" => CombatDamageType.Magical,

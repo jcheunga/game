@@ -57,6 +57,18 @@ public sealed class CombatTuning
 	public int VictoryFoodReward { get; set; } = 2;
 	public int VictoryFuelReward { get => VictoryFoodReward; set => VictoryFoodReward = value; }
 
+	/// <summary>
+	/// How many troops (one per deployment, a crew of two counting once) the player may have on the field at a time,
+	/// by campaign zone. It keeps the fight about choosing and timing a small squad, not flooding the field.
+	/// </summary>
+	public int[] FieldTroopCapByZone { get; set; } = { 5, 5, 5, 6, 6, 6, 6, 7, 7, 7 };
+
+	public int GetFieldTroopCap(int stage)
+	{
+		if (FieldTroopCapByZone == null || FieldTroopCapByZone.Length == 0) return 6;
+		return Math.Max(1, FieldTroopCapByZone[Math.Clamp((stage - 1) / 10, 0, FieldTroopCapByZone.Length - 1)]);
+	}
+
 	public int GetMaxActiveEnemies(int stage)
 	{
 		if (MaxActiveEnemiesByStage == null || MaxActiveEnemiesByStage.Length == 0)

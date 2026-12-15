@@ -82,6 +82,7 @@ public partial class BattleController
 		}
 
         BuildCaravanSpellButton(root, spawnPanel);
+        BuildOrderButton(root, spawnPanel);
         BuildBattleMenu(root);
 
 		_endCenter = new CenterContainer();
@@ -265,21 +266,23 @@ public partial class BattleController
 		_manaBar.SetValue(
 			_maxMana > 0.01f ? _mana / _maxMana : 0f,
 			$"{Mathf.FloorToInt(_mana)}/{Mathf.FloorToInt(_maxMana)}");
+		UpdateOrderButton();
 		foreach (var slot in _deploySlots)
 		{
+			var fieldFull = !CanFieldTake(slot.Definition);
 			var cooldown = _deck.GetCooldownRemaining(slot.Definition.Id);
 			var isReady = cooldown <= 0.05f;
 			var hasCourage = _courage >= slot.Definition.Cost;
-			slot.Button.Disabled = _battleEnded || _endlessCheckpointActive || !isReady || !hasCourage;
+			slot.Button.Disabled = _battleEnded || _endlessCheckpointActive || !isReady || !hasCourage || fieldFull;
 			var level = GameState.Instance.GetUnitLevel(slot.Definition.Id);
 
 			slot.Button.SelfModulate = ResolveDeployButtonTint(slot.Definition, isReady, hasCourage);
 			slot.Button.TooltipText = BuildDeployButtonTooltip(slot.Definition, level, isReady, cooldown);
 			var totalCd = ResolvePlayerDeployCooldown(slot.Definition);
 			slot.Card.SetLevel(level);
-			slot.Card.SetState(slot.Definition.Cost, _courage, cooldown, totalCd, false, _battleEnded || _endlessCheckpointActive);
+			slot.Card.SetState(slot.Definition.Cost, _courage, cooldown, totalCd, false, _battleEnded || _endlessCheckpointActive || fieldFull);
 			slot.Button.AccessibilityName = $"{slot.Definition.DisplayName}, {slot.Definition.Cost} courage";
-			slot.Button.AccessibilityDescription = $"Level {level}. " + (!isReady ? $"Cooldown {cooldown:0.0} seconds." : !hasCourage ? "Not enough courage." : "Ready. Select to deploy from the war wagon.");
+			slot.Button.AccessibilityDescription = $"Level {level}. " + (fieldFull ? "The field is full." : !isReady ? $"Cooldown {cooldown:0.0} seconds." : !hasCourage ? "Not enough courage." : "Ready. Select to deploy from the war wagon.");
 		}
 
 		foreach (var slot in _spellSlots)

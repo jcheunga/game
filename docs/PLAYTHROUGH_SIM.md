@@ -22,7 +22,8 @@ Options: `--profile=free|spender`, `--to-stage=N`, `--daily-minutes=60` (play ti
 (the spender's dollar limit), `--max-grind=300` (replays at one stage before the run gives up and reports a wall),
 `--out=name` (writes `artifacts/playthrough/<name>.json`), `--strength-file=path` (plays a candidate
 `CampaignPacing` table, 100 numbers as `campaign_fit.py` prints them, so one build can compare tables side by side),
-and the check bands `--expect-replays=a-b`, `--expect-battles=a-b`, `--expect-dollars=a-b`, `--expect-days=a-b`.
+`--seed-salt=n` (the same campaign with other battle seeds; 0, the default, is the pacing check's run), and the check
+bands `--expect-replays=a-b`, `--expect-battles=a-b`, `--expect-dollars=a-b`, `--expect-days=a-b`.
 
 ## The simulated player
 
@@ -298,3 +299,31 @@ godot --headless --path . res://scenes/tests/CombatReviewSmoke.tscn -- --save-su
 
 Headless runs must keep audio muted (the sim calls `LiveUiReview.StopAudio` before every battle). Unmuted, the
 audio server spent about 90% of each process's time mixing, and a battle took two minutes instead of three seconds.
+
+## Squad orders (14 December 2026)
+
+Troops now cost and hit twice as much, at most 5–7 hold the field, and they open each battle holding a line before
+the wagon until the player charges ([squad orders](SQUAD_ORDERS.md)). The scripted players (`SimDrive` and the tower's
+`PlayOpened`) give the same orders and pick counters; every table was refitted, and `playthrough_check.sh` passes
+with the free player at 361 battles over 31 days and the spender at $27.96
+([the refit](SQUAD_ORDERS.md#refit-14-december-2026)).
+
+## A harder campaign, judged on several seeds (15 December 2026)
+
+The user asked for the campaign harder. Candidate tables were played with `--strength-file`, and it turned out one run
+can't judge a table: the free player's squad (which troops it recruits, and whether a run of losses makes it swap to
+a newer, less trained lineup) hangs on a few close battles, and the same table took one seed 25 days and another 91
+without finishing (walled at stage 80). `--seed-salt=n` replays the campaign with other battle seeds, and a table now
+has to be finished by four free seeds.
+
+| Table | Mean strength | Free days (four seeds) | Spender |
+| --- | --- | --- | --- |
+| 14 December (shares 0.75) | 1.24 | 31 (one seed) | $27.96 |
+| Shares 0.9, zones 6–9 pushed 30% (zone 7 45%) | 1.45 | 25, 55, 80, walled at 80 | $31.95–$104.67 |
+| Shares 0.82, zones 6–9 pushed 15% (zone 7 20%) (current) | 1.35 | 37, 42, 45, 72 | $78.90–$96.84 |
+
+The push exists because the fit's "cap" and "lag" squads trail what the playthrough brings from zone 6: on the fitted
+strengths zones 6–9 went by without a loss. Stage 90 (zone 9's boss) takes no push (it cost one seed 29 losses in a
+row), and stages 88 and 92 less. With the goals, tower and events refitted on it, `playthrough_check.sh` passes: the
+free player needs 489 battles (324 grind replays) over 56 days, the spender $33.96 and 119 battles; the spender's
+seeds range much more than the free player's, since a few buys early decide its squad.

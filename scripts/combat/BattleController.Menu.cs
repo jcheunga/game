@@ -136,6 +136,7 @@ public partial class BattleController
             cards.Position = new Vector2((size.X - width) / 2, size.Y - bottom - (edge - dock.ContentMarginBottom) - height);
             cards.Size = new Vector2(width, height);
             LayoutCaravanSpellButton(cards, cardWidth, cardHeight, size.X - right);
+            LayoutOrderButton(cards, cardWidth, cardHeight, left);
             // Settings open on their own layer at the canvas's own scale, not the HUD's.
             _battleSettingsModal?.FitToArea(GetViewportRect().Size);
         };

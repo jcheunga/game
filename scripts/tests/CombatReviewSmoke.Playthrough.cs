@@ -60,7 +60,7 @@ public partial class CombatReviewSmoke
     /// <summary>
     /// --playthrough-sim [--profile=free|spender] [--to-stage=100] [--daily-minutes=60] [--budget=1000]
     /// [--max-grind=300] [--out=name] [--expect-replays=a-b] [--expect-battles=a-b] [--expect-dollars=a-b]
-    /// [--expect-days=a-b] [--strength-file=path]: prints PLAYTHROUGH_BATTLE, PLAYTHROUGH_STAGE and PLAYTHROUGH_SUMMARY
+    /// [--expect-days=a-b] [--strength-file=path] [--seed-salt=n]: prints PLAYTHROUGH_BATTLE, PLAYTHROUGH_STAGE and PLAYTHROUGH_SUMMARY
     /// lines, writes artifacts/playthrough/&lt;out&gt;.json for scripts/analysis/playthrough_report.py, and checks that
     /// the campaign was finished and that each given total lies in its band. --strength-file plays a candidate
     /// CampaignPacing table instead of the built one (100 numbers, as campaign_fit.py prints them), so one build can
@@ -103,7 +103,7 @@ public partial class CombatReviewSmoke
             {
                 SimShop(sim, stage);
                 attempts++;
-                won = await SimBattle(sim, stage, losses == 0 ? "first" : "retry", (ulong)(stage * 1000 + attempts));
+                won = await SimBattle(sim, stage, losses == 0 ? "first" : "retry", SimSeed(stage * 1000 + attempts));
                 if (won) break;
                 losses++;
                 // A loss pays no gold, but its XP can lift a cap. Two quick retries the first time; after that, a
@@ -199,7 +199,7 @@ public partial class CombatReviewSmoke
         bool Done() => step > 0 ? SimSpent(sim) - spentAtStart >= step : (state.UnitLevelCap, state.WagonRankCap) != capBefore;
         while (farm >= 1 && replays < 15 && !(replays >= 3 && Done()))
         {
-            var won = await SimBattle(sim, farm, "grind", (ulong)(stage * 1000 + 500 + sim.Battles));
+            var won = await SimBattle(sim, farm, "grind", SimSeed(stage * 1000 + 500 + sim.Battles));
             replays++;
             sim.Replays++;
             if (!won && ++farmLosses >= 2) { farm--; farmLosses = 0; }
@@ -480,6 +480,10 @@ public partial class CombatReviewSmoke
     }
 
     /// <summary>One campaign battle: rations spent, the battle played by the scripted player, the clock advanced.</summary>
+    // --seed-salt=n plays the same campaign with other battle seeds: one run's lineup and purchases hang on a few
+    // close battles, so a table is judged on several salts (0, the default, is the pacing check's run).
+    private static ulong SimSeed(int seed) => (ulong)seed + ulong.Parse(SimArg("seed-salt", "0")) * 1_000_003UL;
+
     private async Task<bool> SimBattle(PlaythroughSim sim, int stage, string kind, ulong seed)
     {
         var state = GameState.Instance;
@@ -558,11 +562,16 @@ public partial class CombatReviewSmoke
                 var foes = units.Where(u => u.Team == Team.Enemy && !u.IsDead && !u.IsUntargetable).ToArray();
                 var front = friends.Count(u => !u.UsesProjectile && u.Definition.SquadTag != SquadSynergyCatalog.SupportTag);
                 var courage = Read<float>(battle, "_courage");
+                // It answers what is on the field: Breach for armored foes, Recon for archers and casters.
+                var armored = foes.Count(f => f.Armor >= 20f);
+                var ranged = foes.Count(f => f.UsesProjectile);
                 var card = deck.Roster
                     .OrderBy(u => front < 2 && !u.UsesProjectile && u.SquadTag != SquadSynergyCatalog.SupportTag ? 0 : 1)
+                    .ThenBy(u => u.SquadTag == SquadSynergyCatalog.BreachTag && armored >= 2 || u.SquadTag == SquadSynergyCatalog.ReconTag && ranged >= 2 ? 0 : 1)
                     .ThenBy(u => friends.Count(f => f.DefinitionId == u.Id))
-                    .FirstOrDefault(u => deck.CanDeploy(u, courage, false, out _));
+                    .FirstOrDefault(u => deck.CanDeploy(u, courage, false, out _) && (bool)Invoke(battle, "CanFieldTake", u));
                 if (card != null) Invoke(battle, "DeployPlayerUnit", card);
+                SimOrder(battle, foes);
                 foreach (var spell in spells)
                 {
                     var resolved = state.BuildSpellStats(spell);
@@ -585,8 +594,34 @@ public partial class CombatReviewSmoke
             SimTick(battle);
             if (tick % 600 == 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+        if (!Read<bool>(battle, "_battleEnded") && OS.GetCmdlineUserArgs().Contains("--stall-debug"))
+            GD.Print($"STALL: charging={Read<bool>(battle, "_squadCharging")} courage={Read<float>(battle, "_courage"):0} " + string.Join(" ", units.Where(u => !u.IsDead).Select(u => $"{u.Team.ToString()[0]}:{u.DefinitionId}@{u.Position.X:0}hp{u.Health:0}c{u.CrewGroup}")));
         SimRelease();
     }
+
+    /// <summary>
+    /// The scripted player's orders: hold until the squad is one short of full, then charge; charge too once every wave
+    /// is out and the field is clear, or when nothing has come near the wagon for 12 seconds (foes that wait, such as
+    /// ambush mounds, have to be gone after); fall back when one troop is left facing foes.
+    /// </summary>
+    private void SimOrder(BattleController battle, Unit[] foes)
+    {
+        var charging = Read<bool>(battle, "_squadCharging");
+        var troops = (int)Invoke(battle, "get_FieldTroops");
+        var cap = (int)Invoke(battle, "get_FieldTroopCap");
+        var elapsed = Read<float>(battle, "_elapsed");
+        var spawns = Read<BattleSpawnDirector>(battle, "_spawnDirector");
+        var wavesOut = !spawns.UsesScriptedWaves || (spawns.NextScriptedWaveIndex >= spawns.TotalScriptedWaves && spawns.PendingSpawnCount == 0);
+        var wagonX = Read<CombatTuning>(battle, "_combat").PlayerBaseX;
+        var pressed = foes.Any(f => f.Position.X < wagonX + 200f);
+        if (foes.Any(f => f.Position.X < wagonX + 330f) || troops < 2 || charging || elapsed < _simQuietSince) _simQuietSince = elapsed;
+        var quiet = elapsed - _simQuietSince >= 12f;
+        var charge = charging ? !(troops <= 1 && foes.Length > 0)
+            : troops >= cap - 1 && !pressed || wavesOut && foes.Length == 0 && troops > 0 || quiet;
+        if (charge != charging) Invoke(battle, "ToggleSquadOrder");
+    }
+
+    private float _simQuietSince;
 
     private readonly HashSet<Node> _simStepped = new();
 

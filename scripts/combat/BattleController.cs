@@ -444,6 +444,7 @@ public partial class BattleController : Node2D
 		_playerDeployments = 0;
 		_enemyDefeats = 0;
 		ResetGoalTracking();
+		ResetSquadOrders();
 		_raidDamage = 0f;
 		_unitDamageDealt.Clear();
 		_spellsCast = 0;
@@ -1876,6 +1877,12 @@ public partial class BattleController : Node2D
 			return;
 		}
 
+		if (keyEvent.Keycode == Key.C)
+		{
+			ToggleSquadOrder();
+			return;
+		}
+
 		var spellIndex = keyEvent.Keycode switch
 		{
 			Key.Q => 0,
@@ -2014,6 +2021,14 @@ public partial class BattleController : Node2D
 		{
 			AudioDirector.Instance?.PlayDeployDenied();
 			SetStatus(reason);
+			UpdateHud();
+			return;
+		}
+
+		if (!CanFieldTake(definition))
+		{
+			AudioDirector.Instance?.PlayDeployDenied();
+			SetStatus($"{FieldTroopCap} troops already hold the field.");
 			UpdateHud();
 			return;
 		}
@@ -2396,6 +2411,7 @@ public partial class BattleController : Node2D
 			if (unit.IsDead || unit.IsAttackCommitted) continue;
 			var contentTarget = FindClosestEnemy(unit);
 			if (TryContentAction(unit, contentTarget, delta)) continue;
+			if (TryHoldLine(unit, contentTarget, delta)) continue;
 			var defendingBase = BaseContactPoint(unit);
 			if (!(IsEndlessMode && unit.Team == Team.Player) && unit.DamagesStructures && unit.IsAttackingPosition(defendingBase) &&
 				unit.CanAttackPosition(defendingBase, BaseCoreRadius) && !ShouldRepairBus(unit))
@@ -4271,7 +4287,9 @@ public partial class BattleController : Node2D
 		if (source.Team == Team.Player && candidate.FocusMarkTime > 0f) return -1;
 		if (source.Team != Team.Player)
 		{
-			return 5;
+			// Frontline troops guard the rest: a foe in reach of one goes for it first, unless it hunts the backline.
+			var hunter = source.SpecialAbilityId == "backstab" || source.Definition.ContentBehavior is "vanish" or "target_priority";
+			return !hunter && candidate.Definition?.SquadTag == SquadSynergyCatalog.FrontlineTag ? 4 : 5;
 		}
 
 		// Frontliners engage the enemy touching their line before chasing a distant support unit.
@@ -5552,7 +5570,7 @@ public partial class BattleController : Node2D
 		var status = isReady ? "Ready to deploy" : $"Cooldown: {cooldown:0.0}s";
 		return
 			$"Lv{level} {definition.DisplayName}\n" +
-			$"{SquadSynergyCatalog.GetTagDisplayName(definition.SquadTag)}\n" +
+			$"{SquadSynergyCatalog.GetTagDisplayName(definition.SquadTag)} · {SquadSynergyCatalog.GetTagEdge(definition.SquadTag)}\n" +
 			$"{status}\n" +
 			$"HP {Mathf.RoundToInt(stats.MaxHealth)} · {stats.AttackDamage:0.#} damage · range {stats.AttackRange:0.#}\n" +
 			$"{effectiveDeployCooldown:0.#}s recovery · {definition.Cost} courage" +

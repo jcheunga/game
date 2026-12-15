@@ -153,6 +153,19 @@ public static class SquadSynergyCatalog
             : tag.Trim().ToLowerInvariant();
     }
 
+    /// <summary>What a role does in a fight (the counters in UnitBalance and BattleController), in a few words.</summary>
+    public static string GetTagEdge(string tag)
+    {
+        return NormalizeTag(tag) switch
+        {
+            FrontlineTag => "Foes in reach attack it first",
+            ReconTag => "+50% against archers and casters",
+            SupportTag => "Aids the squad from the back",
+            BreachTag => "Pierces most armor",
+            _ => ""
+        };
+    }
+
     public static string GetTagDisplayName(string tag)
     {
         return NormalizeTag(tag) switch

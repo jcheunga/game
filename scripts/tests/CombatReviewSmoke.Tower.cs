@@ -263,11 +263,17 @@ public partial class CombatReviewSmoke
             for (var index = 0; index < evt.Stages.Length; index++)
             {
                 var stage = evt.Stages[index];
+                // --event=id [--event-stage=n]: fit only that event, or only its nth stage.
+                if (SimArg("event", evt.Id) != evt.Id || SimArg("event-stage", $"{index + 1}") != $"{index + 1}") continue;
                 var (health, damage) = (stage.EnemyHealthScale, stage.EnemyDamageScale);
+                // --event-floor=h,d: the line's weak end, for a stage the reference player loses even at ×0.6 / ×0.75.
+                var floorArg = SimArg("event-floor", "0.6,0.75").Split(',');
+                var (floorHealth, floorDamage) = (float.Parse(floorArg[0], System.Globalization.CultureInfo.InvariantCulture),
+                    float.Parse(floorArg[1], System.Globalization.CultureInfo.InvariantCulture));
                 async Task<bool> Beats(float k)
                 {
-                    healthField.SetValue(stage, .6f + (health - .6f) * k);
-                    damageField.SetValue(stage, .75f + (damage - .75f) * k);
+                    healthField.SetValue(stage, floorHealth + (health - floorHealth) * k);
+                    damageField.SetValue(stage, floorDamage + (damage - floorDamage) * k);
                     for (var seed = 0; seed < 2; seed++)
                     {
                         SeedTowerSquad(stage.BaseStageNumber);
@@ -281,7 +287,6 @@ public partial class CombatReviewSmoke
                     // line from ×0.6 health, ×0.75 damage (u = 0) to the first design's hardest stage, ×1.5 and ×1.35
                     // (u = 1). The written values lie on or near this line, so this also says how much harder a stage
                     // could be. Prints EVENT_FIT_UP.
-                    if (SimArg("event", evt.Id) != evt.Id) continue;
                     async Task<bool> BeatsUp(float u)
                     {
                         healthField.SetValue(stage, .6f + .9f * u);
@@ -319,7 +324,7 @@ public partial class CombatReviewSmoke
                     }
                 healthField.SetValue(stage, health);
                 damageField.SetValue(stage, damage);
-                GD.Print($"EVENT_FIT: {{\"event\":\"{evt.Id}\",\"stage\":{index + 1},\"base\":{stage.BaseStageNumber},\"authored\":{(authored ? "true" : "false")},\"beatsLowest\":{(lowest ? "true" : "false")},\"k\":{low:0.000},\"health\":{.6f + (health - .6f) * low:0.00},\"damage\":{.75f + (damage - .75f) * low:0.00},\"modifiers\":\"{string.Join(" ", stage.ForcedModifierIds)}\"}}");
+                GD.Print($"EVENT_FIT: {{\"event\":\"{evt.Id}\",\"stage\":{index + 1},\"base\":{stage.BaseStageNumber},\"authored\":{(authored ? "true" : "false")},\"beatsLowest\":{(lowest ? "true" : "false")},\"k\":{low:0.000},\"health\":{floorHealth + (health - floorHealth) * low:0.00},\"damage\":{floorDamage + (damage - floorDamage) * low:0.00},\"modifiers\":\"{string.Join(" ", stage.ForcedModifierIds)}\"}}");
             }
     }
 
@@ -329,17 +334,25 @@ public partial class CombatReviewSmoke
         var deck = Read<BattleDeckState>(battle, "_deck");
         var spells = Read<BattleSpellState>(battle, "_spellDeck");
         var spell = GameData.GetSpell(GameState.Instance.ActiveDeckSpellIds.First());
-        for (var tick = 0; !Read<bool>(battle, "_battleEnded") && Read<float>(battle, "_elapsed") < 300f; tick++)
+        for (var tick = 0; !Read<bool>(battle, "_battleEnded") && Read<float>(battle, "_elapsed") < 480f; tick++)
         {
             if (tick % 30 == 0)
             {
-                // Keep two troops in front, then deploy whatever is ready, and throw the spell at the nearest foe.
+                // Keep two troops in front, answer armored or ranged foes with Breach or Recon, then deploy whatever is
+                // ready the field will take; give orders as the campaign's player does (SimOrder), and throw the spell
+                // at the nearest foe.
                 var friends = units.Where(u => u.Team == Team.Player && !u.IsDead).ToArray();
+                var foes = units.Where(u => u.Team == Team.Enemy && !u.IsDead && !u.IsUntargetable).ToArray();
                 var front = friends.Count(u => !u.UsesProjectile && u.Definition.SquadTag != SquadSynergyCatalog.SupportTag);
+                var armored = foes.Count(f => f.Armor >= 20f);
+                var ranged = foes.Count(f => f.UsesProjectile);
                 var courage = Read<float>(battle, "_courage");
-                var card = deck.Roster.OrderBy(u => front < 2 && !u.UsesProjectile ? 0 : 1).ThenBy(u => friends.Count(f => f.DefinitionId == u.Id))
-                    .FirstOrDefault(u => deck.CanDeploy(u, courage, false, out _));
+                var card = deck.Roster.OrderBy(u => front < 2 && !u.UsesProjectile ? 0 : 1)
+                    .ThenBy(u => u.SquadTag == SquadSynergyCatalog.BreachTag && armored >= 2 || u.SquadTag == SquadSynergyCatalog.ReconTag && ranged >= 2 ? 0 : 1)
+                    .ThenBy(u => friends.Count(f => f.DefinitionId == u.Id))
+                    .FirstOrDefault(u => deck.CanDeploy(u, courage, false, out _) && (bool)Invoke(battle, "CanFieldTake", u));
                 if (card != null) Invoke(battle, "DeployPlayerUnit", card);
+                SimOrder(battle, foes);
                 var foe = units.Where(u => u.Team == Team.Enemy && !u.IsDead).OrderBy(u => u.Position.X).FirstOrDefault();
                 if (foe != null && Read<float>(battle, "_mana") >= spell.ManaCost && spells.GetCooldownRemaining(spell.Id) <= 0)
                     Invoke(battle, "TryCastSpellAt", spell, foe.Position);
@@ -347,6 +360,8 @@ public partial class CombatReviewSmoke
             SimTick(battle);
             if (tick % 600 == 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+        if (!Read<bool>(battle, "_battleEnded") && OS.GetCmdlineUserArgs().Contains("--stall-debug"))
+            GD.Print($"STALL: charging={Read<bool>(battle, "_squadCharging")} courage={Read<float>(battle, "_courage"):0} " + string.Join(" ", units.Where(u => !u.IsDead).Select(u => $"{u.Team.ToString()[0]}:{u.DefinitionId}@{u.Position.X:0}hp{u.Health:0}c{u.CrewGroup}")));
         SimRelease();
         var won = Read<bool>(battle, "_battleEnded") && Read<float>(battle, "_enemyBaseHealth") <= 0f;
         var hull = Read<float>(battle, "_playerBaseHealth") / Mathf.Max(1f, Read<float>(battle, "_playerBaseMaxHealth"));

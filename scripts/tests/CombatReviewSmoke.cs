@@ -21,7 +21,7 @@ public partial class CombatReviewSmoke : Node
         if (!ok) _failures++;
     }
 
-    private async Task<BattleController> OpenBattle(int stage)
+    private async Task<BattleController> OpenBattle(int stage, bool charging = true)
     {
         var state = GameState.Instance;
         state.SetSelectedStage(stage);
@@ -34,6 +34,9 @@ public partial class CombatReviewSmoke : Node
         Invoke(battle,"InitializeContent",Read<RandomNumberGenerator>(battle,"_rng").Seed);
         Invoke(battle,"InitializeCourageDrops",Read<RandomNumberGenerator>(battle,"_rng").Seed);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        // Most checks are about how troops fight once they march, so they start charging; the Hold checks
+        // (CombatReviewSmoke.Orders.cs) set the order themselves.
+        Write(battle, "_squadCharging", charging);
         return battle;
     }
 
@@ -72,6 +75,7 @@ public partial class CombatReviewSmoke : Node
             else if (args.Contains("--stage-stars")) await CheckStageStars();
             else if (args.Contains("--field-objectives")) await CheckCampaignFieldObjectives();
             else if (args.Contains("--camera")) await CheckBattleCamera();
+            else if (args.Contains("--orders")) await CheckSquadOrders();
             else if (args.Contains("--lanes")) await CheckBattleLanes();
             else if (args.Contains("--structures")) await CheckBattleStructures();
             else if (args.Contains("--bases")) await CheckEnemyBases();
@@ -109,6 +113,7 @@ public partial class CombatReviewSmoke : Node
         CheckCommandersAndHazards();
         CheckAchievementReach();
         await CheckStageStars();
+        await CheckSquadOrders();
         await CheckBaseWeapons();
         await CheckFinishPacing();
         await CheckWeeklyRaid();
@@ -123,7 +128,7 @@ public partial class CombatReviewSmoke : Node
             catch (TargetInvocationException ex) { Check(false, $"{id}: {ex.InnerException?.Message}"); }
         }
         var boss = Read<List<Unit>>(battle, "_units").First(x => x.DefinitionId == "enemy_boss_ward");
-        boss.TakeDamage(boss.MaxHealth * 0.6f / boss.DamageTakenScale);
+        boss.TakeDamage(boss.MaxHealth * 0.6f, damageType: CombatDamageType.True);
         Write(battle, "_enemyBaseHealth", 0f);
         try
         {

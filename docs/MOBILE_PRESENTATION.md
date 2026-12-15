@@ -46,18 +46,15 @@ still opens a review at any size.
 The battle shares the soldier scale and two-screen field everywhere (see
 [Deployment cards](DEPLOYMENT_CARDS.md#battlefield-proportions)).
 
-- Combat camera: the soldier scale, framing the whole battle band between the
-  meters and the cards, and never showing past the bottom of the painted
-  backdrop. The mouse wheel, trackpad, middle-drag, arrow keys and Home/End
-  work too.
-- Drag the field to pan. The camera never moves by itself: it stays where the
-  player leaves it. A flick glides on and slows to a stop; a touch on the
-  gliding field catches it without counting as a tap. Dragged or flung past
-  either end, the field stretches a little (at most a quarter of the view) and
-  springs back when let go.
+- Combat camera: the whole field on one screen, the war wagon at the left edge and the enemy stronghold at the right
+  (`ViewWidth` in combat_config.json equals the field's width), framing the battle band between the meters and the
+  cards and never showing past the bottom of the painted backdrop. With nothing off screen there is nothing to pan.
+  The panning (drag, flick and glide, stretch at the ends, wheel, trackpad, arrow keys and Home/End) stays for a
+  `ViewWidth` set narrower than the field, and `--camera` checks it at one.
 - HUD: the battle concept's layout at 1:1, with no camera buttons, and icon-first unit
   and spell cards with the art whole inside the card and the courage (troops) or mana
-  (magic) cost in the corner. Cards shrink to share the dock's width, so the row never scrolls.
+  (magic) cost in the corner. Cards shrink to share the dock's width, so the row never scrolls. The order button
+  (Charge / Fall back, with the troops on the field) stands left of the dock, the caravan spell's slot right of it.
 - Pause, results, and checkpoint choices fit the smaller layout; long
   result/checkpoint reports scroll.
 - Every list scrolls by finger from anywhere on it. Godot passes a wheel turn up

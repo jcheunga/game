@@ -3,15 +3,29 @@ using Godot;
 
 /// <summary>
 /// The battle menu's guide, on three tabs: this battle's enemies and how to counter them (the prep briefing's cards),
-/// the signs drawn on the field (status chips, the ground sigil of a charging attack, the colours of the numbers),
-/// and the caravan spell.
+/// the squad's orders, troop limit and role counters, the signs drawn on the field (status chips, the ground sigil of a
+/// charging attack, the colours of the numbers), and the caravan spell.
 /// </summary>
 public partial class BattleController
 {
     private void OpenCombatGuide()
     {
         var page = GuidePage.Open(this, "CombatGuide", "Combat guide", "codex", 66);
-        page.Tabs(0, ("This battle", body => EncounterBriefing.Build(body, _stageData, IsCampaignMode || IsTowerMode || IsSeasonalEventMode)), ("Signs", BuildGuideSigns), ("Caravan spell", BuildGuideCaravan));
+        page.Tabs(0, ("This battle", body => EncounterBriefing.Build(body, _stageData, IsCampaignMode || IsTowerMode || IsSeasonalEventMode)), ("Tactics", BuildGuideTactics), ("Signs", BuildGuideSigns), ("Caravan spell", BuildGuideCaravan));
+    }
+
+    private void BuildGuideTactics(VBoxContainer body)
+    {
+        var horn = GuidePage.Picture(RoyalArt.Item("tactic_war_horn"), new Vector2(64, 64), Colors.White);
+        body.AddChild(GuidePage.Explained(horn, "Troops hold a line before the wagon and fight what reaches them. Charge (or C) sends them at the stronghold; Fall back calls them home.", 86));
+        var shield = GuidePage.Picture(RoyalArt.Item("relic_guardian_shield"), new Vector2(64, 64), Colors.White);
+        body.AddChild(GuidePage.Explained(shield, $"Up to {FieldTroopCap} troops stand on the field at once. Gather a squad, then push together.", 86));
+        var roles = GuidePage.Grid(2);
+        roles.AddThemeConstantOverride("v_separation", 6);
+        body.AddChild(roles);
+        foreach (var tag in new[] { SquadSynergyCatalog.FrontlineTag, SquadSynergyCatalog.BreachTag, SquadSynergyCatalog.ReconTag, SquadSynergyCatalog.SupportTag })
+            roles.AddChild(GuidePage.Explained(GuidePage.Chip(SquadSynergyCatalog.GetTagDisplayName(tag).ToUpperInvariant(), new Color("a8946c")), SquadSynergyCatalog.GetTagEdge(tag), 120));
+        body.AddChild(RealmUi.Label("Armor stops part of each physical hit: 20 armor a third, 40 half. Magic goes straight through.", 18, true));
     }
 
     private void BuildGuideSigns(VBoxContainer body)

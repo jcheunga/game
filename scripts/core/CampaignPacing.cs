@@ -18,27 +18,27 @@ public static class CampaignPacing
     /// Written by scripts/analysis/campaign_fit.py from CombatReviewSmoke --campaign-fit, which measures the strongest
     /// enemies a player who just reached the stage beats when their troops, spell and wagon are trained to the caps
     /// their first clears allow (s_cap) and when they are four levels and two wagon ranks behind (s_lag). Stages 1-70 sit
-    /// 75% of the way from s_lag to s_cap (since 9 November 2026, as hard as a squad trained to its caps still beats;
-    /// leaders were at 40% and mid-bosses at 65%). From stage 71 a grinding player's troops are at or near level 20,
-    /// so grinding can't lift the squad further, and those stages keep leaders at 40%, mid-bosses at 65% and bosses at
-    /// 75%. A player who never pays sits at about s_lag, so every stage asks for training they must grind gold for; a
-    /// squad trained to its caps (gold a purchase buys at once) wins them all. Leaders stop at 2.25 and at 0.6 above
-    /// their zone's median leader (a fit far above its neighbours is usually two lucky seeds), and a stage can be
-    /// capped where the playthrough finds a cliff. The first zone ramps in from s_lag. Campaign battles use it, and so do tower floors and event stages, which are
+    /// 82% of the way from s_lag to s_cap (since 15 December 2026, when the user asked for the campaign harder; 75%
+    /// from 9 November). From stage 71 a grinding player's troops are at or near level 20, so grinding can't lift the
+    /// squad further, and those stages take leaders at 34-58%, mid-bosses at 70% and bosses at 80%. Zones 6-9 are then
+    /// pushed 15% (zone 7 20%), because the playthrough's squads arrive there stronger than the fit's. A player who
+    /// never pays sits at about s_lag, so every stage asks for training they must grind gold for. Leaders stop at 2.25
+    /// and at 0.6 above their zone's median leader (a fit far above its neighbours is usually two lucky seeds), and a
+    /// stage can be capped where the playthrough finds a cliff. The first zone ramps in from s_lag. Campaign battles use it, and so do tower floors and event stages, which are
     /// built on the campaign stage as tuned and add their own fitted strength on top. See docs/PLAYTHROUGH_SIM.md.
     /// </summary>
     private static readonly float[] Strength =
     {
-        0.188f, 0.188f, 0.188f, 0.605f, 1.112f, 1.154f, 1.050f, 0.826f, 1.468f, 0.427f,
-        2.057f, 2.007f, 1.197f, 2.220f, 0.526f, 1.548f, 1.568f, 1.462f, 1.689f, 0.289f,
-        1.426f, 2.200f, 1.063f, 1.711f, 2.250f, 1.562f, 1.781f, 0.766f, 2.250f, 0.750f,
-        1.584f, 1.644f, 1.286f, 1.594f, 0.141f, 0.813f, 0.539f, 0.914f, 0.969f, 0.156f,
-        1.777f, 1.157f, 1.204f, 1.094f, 2.171f, 1.976f, 1.492f, 1.571f, 1.758f, 1.289f,
-        1.516f, 1.363f, 0.492f, 1.742f, 0.578f, 1.250f, 0.469f, 0.758f, 0.422f, 0.836f,
-        0.463f, 1.982f, 0.483f, 1.000f, 1.438f, 2.038f, 1.742f, 2.038f, 1.211f, 0.641f,
-        1.575f, 1.167f, 1.202f, 0.525f, 0.837f, 1.108f, 1.031f, 1.767f, 1.767f, 0.797f,
-        0.131f, 0.376f, 0.556f, 1.133f, 1.501f, 1.501f, 1.292f, 0.901f, 0.604f, 0.375f,
-        0.302f, 0.520f, -0.019f, 0.790f, 0.564f, 1.130f, 1.333f, 0.806f, 0.322f, -0.094f,
+        0.188f, 0.188f, 0.188f, 0.759f, 1.127f, 1.227f, 1.494f, 1.144f, 1.827f, 0.942f,
+        2.250f, 2.250f, 1.508f, 2.250f, 1.082f, 2.250f, 1.919f, 2.199f, 1.974f, 0.521f,
+        2.125f, 2.250f, 1.611f, 2.210f, 2.250f, 1.729f, 2.025f, 1.387f, 2.250f, 0.865f,
+        1.864f, 2.250f, 1.786f, 1.899f, 0.506f, 1.126f, 1.007f, 0.987f, 1.326f, 0.435f,
+        1.234f, 1.344f, 1.550f, 1.288f, 2.031f, 1.431f, 1.688f, 1.723f, 1.325f, 1.293f,
+        2.250f, 2.250f, 0.607f, 2.250f, 1.318f, 1.621f, 0.811f, 0.839f, 0.641f, 0.432f,
+        0.238f, 1.601f, 0.994f, 1.072f, 1.112f, 1.832f, 1.832f, 1.832f, 0.979f, 0.557f,
+        2.006f, 1.264f, 1.917f, 0.930f, 1.127f, 1.549f, 1.947f, 2.250f, 2.156f, 0.826f,
+        0.632f, 0.416f, 0.739f, 1.885f, 2.072f, 2.072f, 1.903f, 1.262f, 0.681f, 0.569f,
+        0.475f, 0.696f, 0.197f, 0.994f, 0.456f, 1.594f, 1.560f, 1.031f, 0.820f, 0.131f,
     };
 
     /// <summary>Test hook: when set, replaces the table (the --campaign-fit search and --playthrough-sim tuning use it).</summary>

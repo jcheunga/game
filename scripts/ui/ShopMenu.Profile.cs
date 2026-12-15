@@ -107,7 +107,7 @@ public partial class ShopMenu
         if (spec.Has("detail.desc"))
         {
             var resolved=state.BuildPlayerUnitStats(unit);
-            _body.AddChild(spec.Label("detail.desc", $"Armor {resolved.Armor:0.#} · Physical {resolved.PhysicalResistance:0.#}% · Magic {resolved.MagicalResistance:0.#}% · Crit {resolved.CriticalChance:0.#}% / +{resolved.CriticalDamageBonus:0.#}%", 470));
+            _body.AddChild(spec.Label("detail.desc", $"{SquadSynergyCatalog.GetTagEdge(unit.SquadTag)} · Physical {resolved.PhysicalResistance:0.#}% · Magic {resolved.MagicalResistance:0.#}%", 470));
         }
 
         var left = new Action2(EquipLabel(entry), 0, CanToggleEquip(entry), () =>

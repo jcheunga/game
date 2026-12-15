@@ -153,3 +153,14 @@ stages are built on campaign stages, so:
   refitted much harder. `--tower-fit` refitted all 100 floors (s from −0.186 to 0.110; floors 27, 55, 58, 59, 67, 68,
   77, 78, 79 and 87 needed `--tower-lowest=-0.2`), and Harvest Moon Hunt 4 (stage 76) went to ×0.88 / ×0.95. `--events`
   no longer varies from run to run.
+- 14 December 2026: squad orders and the troop cap ([squad orders](SQUAD_ORDERS.md#refit-14-december-2026)).
+  `--tower-fit --tower-lowest=-0.2` refitted all 100 floors (s from −0.133 to 0.107; floor 61 written at its fit,
+  0.000, since it lost at the fit less the margin), and `--event-fit` eased Midwinter Siege 3 (stage 66) to
+  ×0.77 / ×0.87 and Harvest Moon Hunt 2 (stage 42) to ×1.06 / ×1.06. `--event-fit` takes `--event=id`,
+  `--event-stage=n` and `--event-floor=h,d`, and `--tower-balance` and the fits take `--stall-debug`.
+- 15 December 2026: the campaign made harder ([squad orders](SQUAD_ORDERS.md#harder-campaign-15-december-2026)).
+  `--tower-fit --tower-lowest=-0.2` refitted all 100 floors (s from −0.136 to 0.101; all at the fit less the margin
+  again, floor 61 included), and `--event-fit` set Midwinter Siege 1-5 to ×0.73 / ×0.84, ×1.03 / ×1.05, ×0.62 / ×0.77
+  (`--up` fitted ×0.71 / ×0.83, and `--events` lost a seed at ×0.69 / ×0.82), ×0.74 / ×0.85 and ×0.80 / ×0.89 (4 and 5 below their fits of ×0.79 / ×0.88 and ×0.86 / ×0.93, where
+  `--events` lost a seed), and Harvest Moon
+  Hunt 2, 4 and 5 to ×1.01 / ×1.03, ×0.84 / ×0.92 and ×0.91 / ×0.97.

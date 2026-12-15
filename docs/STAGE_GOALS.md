@@ -84,9 +84,17 @@ need fewer replays.
 | --- | --- | --- | --- | --- | --- |
 | Free, before the goals | 484 | 142 | 304 | 46 | $0 |
 | Free, goals at the scripted player's own runs | 280 | 37 | 149 | 27 | $0 |
-| Free, goals asking for better play (current) | 434 | 106 | 281 | 49 | $0 |
+| Free, goals asking for better play | 434 | 106 | 281 | 49 | $0 |
+| Free, squad orders and the troop cap | 361 | 90 | 205 | 31 | $0 |
+| Free, the harder campaign of 15 December (current) | 489 | 96 | 324 | 56 | $0 |
 | Spender, before the goals | 129 | 29 | 0 | 9 | $79.93 |
 | Spender, goals at the scripted player's own runs | 114 | 14 | 0 | 8 | $23.97 |
-| Spender, goals asking for better play (current) | 126 | 26 | 0 | 9 | $73.93 |
+| Spender, goals asking for better play | 126 | 26 | 0 | 9 | $73.93 |
+| Spender, squad orders and the troop cap | 114 | 14 | 0 | 8 | $27.96 |
+| Spender, the harder campaign of 15 December (current) | 119 | 19 | 0 | 8 | $33.96 |
 
-The free player's longest walls are now stages 26 (61 replays), 46 (41) and 87 (120).
+With goals asking for better play, the free player's longest walls were stages 26 (61 replays), 46 (41) and 87 (120).
+After squad orders and the troop cap ([squad orders](SQUAD_ORDERS.md), 14 December 2026) the goals were refitted, and
+the longest walls were stages 88 (52 replays), 37 (46) and 18 (30). On the harder campaign of 15 December (goals refitted
+again) they are stages 77 (105 replays), 50 (96) and 95 (33); other seeds of the simulator take the free player 37-72
+days and the spender $78.90-$96.84 ([the simulator](PLAYTHROUGH_SIM.md#a-harder-campaign-judged-on-several-seeds-15-december-2026)).

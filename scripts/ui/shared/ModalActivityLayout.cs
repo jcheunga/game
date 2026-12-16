@@ -20,6 +20,8 @@ public partial class ModalActivityLayout : Node
             RealmModal.RelaxMinimums(control);
             ModalUi.Dress(control);
         }
-        foreach (var child in node.GetChildren()) Visit(child);
+        // By index, not GetChildren(): this walks the whole page five times a second, and a Godot array left to the
+        // garbage collector is freed on .NET's finalizer thread, which can race the engine and crash it.
+        for (var i = 0; i < node.GetChildCount(); i++) Visit(node.GetChild(i));
     }
 }

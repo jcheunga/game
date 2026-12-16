@@ -13,7 +13,12 @@ one troop. Courage still comes at 2 a second, so a player fields about half as m
 about twice as long.
 
 Only so many troops stand on the field at once (`FieldTroopCapByZone` in `data/combat_config.json`): 5 in zones 1-3,
-6 in zones 4-7 and 7 in zones 8-10. A crew of two counts once. With a full field the cards grey out and a tap spends
+6 in zones 4-7 and 7 in zones 8-10, on ordinary and boss stages. A swarm stage raises it (`CombatTuning.GetFieldTroopCap`,
+since 15 December 2026, when the user asked for the limit to depend on the stage): a stage whose waves send at least a
+quarter more foes than its zone's non-boss stages usually do (their median; `SwarmFoesScale`), at an average health
+no more than a tenth above theirs, lets one more troop on per three extra foes (`SwarmFoesPerTroop`), up to twice the
+zone's limit (`SwarmTroopCapScale`). It is worked out from the waves as loaded, so redesigned waves move it. Today 20
+stages are swarms, from 7 troops (stage 14) to 13 (stages 74, 84 and 94); the battle guide's Tactics page says when a stage is one. A crew of two counts once. With a full field the cards grey out and a tap spends
 nothing. There is one exception. Archers and casters can't damage a stronghold, so a field full of them would leave the battle
 unable to end (the first campaign fit found 120 battles stalled that way). While no troop on the field can break walls, one that
 can joins past the cap.
@@ -69,17 +74,20 @@ holding and charging make a win not quite monotonic in enemy strength.
 $27.96 and 114 battles (they were 434 battles over 49 days, and $73.93). The free player's days sit near the bottom of
 the 30–150 band, and nine campaign stages are at the fit's 2.25 cap, so there is room to make it harder.
 
-## Harder campaign (15 December 2026)
+## Harder campaign tried, then reverted (15-17 December 2026)
 
-The user asked for it harder. `campaign_fit.py` now puts stages 1–70 at 82% of the way from s_lag to s_cap (was 75%),
-the last three zones at 34–58% for leaders, 70% for mid-bosses and 80% for bosses (was 28–52%, 65%, 75%), and then
-pushes zones 6–9 by 15% (zone 7 20%) on top, since the playthrough's squads reach them stronger than the fit's: mean
-strength 1.35. Tables were judged on four seeds of the playthrough (`--seed-salt`, see
-[the simulator](PLAYTHROUGH_SIM.md#a-harder-campaign-judged-on-several-seeds-15-december-2026)); a harder one walled
-one seed for good. The goals (time goals 55–370 s), the tower (s from −0.136 to 0.101) and the events (Midwinter Siege
-1, 2, 4 and 5 and Harvest Moon Hunt 2, 4 and 5 eased a little, Midwinter Siege 4 and 5 below their fit because
-`--events` lost them just under it; Midwinter Siege 3 raised to ×0.62 / ×0.77 after `--event-fit --up`) were refitted on
-it, and `playthrough_check.sh` passes: free 489 battles over 56 days, spender $33.96 (other seeds $78.90–$96.84).
+On 15 December the user asked for the campaign harder, and a harder table was pushed (bf83c9b0): stages 1-70 at 82%
+of the way from s_lag to s_cap, the last three zones higher, and zones 6-9 pushed 15-20% on top. It took the free
+player 56 days. The user then asked for it "not super harder", with the troop limit set per stage (swarms above), so
+`campaign_fit.py` is back to the 14 December shares (75%; 28-52%, 65% and 75% for the last three zones' leaders,
+mid-bosses and bosses) with no push. The push mechanism stays, empty (`ZONE_PUSH`, `STAGE_PUSH`), in case it's
+wanted again ([the trial](PLAYTHROUGH_SIM.md#a-harder-campaign-judged-on-several-seeds-15-december-2026)).
+
+Every table was refitted on the swarm limits (17 December): the campaign (mean strength 1.25), the goals (19 wagon
+challenges, 81 deploy limits, time goals 55-395 s) and the tower (s from -0.133 to 0.107; floor 61 lost at its fit
+less the margin, so it sits at -0.060). `--event-fit` kept every event's values. `playthrough_check.sh` passes: free
+414 battles over 39 days, spender $37.95 and 117 battles. `--regressions`, `--orders`, `--tower` and `--events`
+report 0 failures.
 
 ## Checks
 

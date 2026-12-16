@@ -47,8 +47,10 @@ public partial class BattleController
         foreach (var unit in _units)
             if (IsInstanceValid(unit) && unit.IsInsideTree() && unit.Visible && !unit.IsDead)
                 unit.DrawGroundShadow(canvas, light);
-        foreach (var child in GetChildren())
-            if (child is UnitDeathVisual death && !death.IsQueuedForDeletion()) death.DrawGroundShadow(canvas, light);
+        // By index, not GetChildren(): this runs every frame, and a Godot array left to the garbage collector is freed on
+        // .NET's finalizer thread, which can race the engine and crash it (seen in long headless runs, 15 December 2026).
+        for (var i = 0; i < GetChildCount(); i++)
+            if (GetChild(i) is UnitDeathVisual death && !death.IsQueuedForDeletion()) death.DrawGroundShadow(canvas, light);
     }
 
     private void DrawStructureGround(CanvasItem canvas, BattleStructureArt art, Vector2 ground)

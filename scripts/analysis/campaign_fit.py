@@ -34,30 +34,27 @@ ROOT = Path(__file__).resolve().parents[2]
 PACING = ROOT / "scripts/core/CampaignPacing.cs"
 STAGES = 100
 # Stages before FINAL_CAP_FROM all take the zone bosses' share since 9 November 2026 (the user asked for as hard as
-# possible while a free player can still finish). It was 0.4 for leaders and 0.65 for mid-bosses, then 0.75 for all
-# three until 15 December 2026, when squad orders and the troop cap had made the campaign easy (free 31 days, spender
-# $27.96) and the user asked for it harder. Judged on four seeds (--seed-salt), 0.9 left one free player walled at
-# stage 80 and another at 13 tries on stage 30; at 0.82 all four finished in 37-72 days.
-LEADER_SHARE = 0.82
+# possible while a free player can still finish). It was 0.4 for leaders and 0.65 for mid-bosses. On 15 December 2026
+# the campaign was made harder (0.82, and zones 6-9 pushed by ZONE_PUSH; free 37-72 days on four seeds) and the
+# user then asked to go back: it shouldn't need to be much harder, so it is 0.75 again.
+LEADER_SHARE = 0.75
 LEADER_OFFSET = 0.0
-MIDBOSS_SHARE = 0.82
-BOSS_SHARE = 0.82
+MIDBOSS_SHARE = 0.75
+BOSS_SHARE = 0.75
 # From zone 8 a grinding player's troops are at or near the last level (20), so grinding can't lift the squad any
 # further (on earlier stages it can: replays raise the player level, and with it the troop cap), and a share in the
 # fit's seed noise is a coin toss for a maxed squad. Those stages keep the earlier shares: at 0.75, squads at level
 # 19-20 lost stage 79 15-19 times, stage 87 22 times and stage 89 14 times in a row, and the free player (swapping
 # lineups) hit the 300-replay limit at stage 79.
 FINAL_CAP_FROM = 71
-FINAL_CAP_SHARES = {"leader": 0.46, "midboss": 0.7, "boss": 0.8}
+FINAL_CAP_SHARES = {"leader": 0.4, "midboss": 0.65, "boss": 0.75}
 RAMP_FROM, RAMP_TO = 3, 20
 # Each zone climbs (12 November 2026): the three leaders after a zone boss take 70%, 80% and 90% of the leader share,
 # so a zone opens with a breather and reaches full strength by its fourth stage. Before FINAL_CAP_FROM the share can't
 # go above 0.75 (see above), so this eases those three stages rather than moving strength later. From FINAL_CAP_FROM
 # the leaders' 0.4 becomes a climb from 0.28 on the zone's first stage to 0.52 on its ninth, the same on average.
-# Since 15 December 2026 the climb is 0.34 to 0.58 (mid-bosses 0.7, bosses 0.8), so the last three zones ask as
-# much of the squad as the earlier ones.
 ZONE_OPENING = {1: 0.7, 2: 0.8, 3: 0.9}
-FINAL_CLIMB = (0.4, 0.64)
+FINAL_CLIMB = (0.28, 0.52)
 LOWEST = -0.5
 OUTLIER = 0.6
 # Stages that field a boss (slot 10 in every zone, slot 5 where the zone has a mid-boss).
@@ -77,16 +74,13 @@ PLAYTEST = {1: 0.188, 2: 0.188, 3: 0.188}
 # the playthrough found cliffs up there (a squad fitted to win loses every time a little past it).
 MAX_STRENGTH = 2.25
 # Zone: multiplier on every stage's strength, applied after the outlier caps and stopped at MAX_STRENGTH (bosses
-# included). The fit's "cap" and "lag" squads trail the squads the whole-campaign playthrough actually brings from zone
-# 6 on (a free player who ground zones 1-5 arrives at level 45+ with the full troop cap), so on the fitted strengths
-# zones 6-9 went by with no losses at all (15 December 2026). A 30% push (zone 7 45%) made one seed fight for them and
-# walled another at stage 80; 60% walled the free player at stage 87. 15% (zone 7 20%) is what four seeds all finished
-# on. Zone 10 is left as fitted: by then the free player has ground zones 6-9.
-ZONE_PUSH = {6: 1.15, 7: 1.2, 8: 1.15, 9: 1.15}
-# Stage: multiplier replacing its zone's push. Stage 88 cost a free player 26 losses in a row at 1.3; stage 90 (zone
-# 9's boss) cost one 29 losses and a spender 14 at 1.15; stage 92 cost the spender 15 (it arrives at level 44 with
-# seventeen-level troops; the free player is near 70 there).
-STAGE_PUSH = {88: 1.05, 90: 1.0, 92: 0.9}
+# included); stage: one replacing its zone's. Empty since the user asked for the campaign not to be much harder. The
+# fit's "cap" and "lag" squads trail the squads the whole-campaign playthrough brings from zone 6 on, so on the fitted
+# strengths zones 6-9 go easier than zones 1-5; on 15 December 2026 pushing them 15% (zone 7 20%, with stages 88, 90
+# and 92 less) kept four seeds of the free player finishing in 37-72 days, and 30% walled one at stage 80. Judge a
+# change on several seeds (--seed-salt): one run's lineup can take a table anywhere from 25 days to a wall.
+ZONE_PUSH = {}
+STAGE_PUSH = {}
 CEILING = 3.7  # fits at or above this hit the search ceiling (4) and are lower bounds
 
 

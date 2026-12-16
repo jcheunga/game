@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 public sealed class CombatTuning
 {
@@ -59,14 +60,62 @@ public sealed class CombatTuning
 
 	/// <summary>
 	/// How many troops (one per deployment, a crew of two counting once) the player may have on the field at a time,
-	/// by campaign zone. It keeps the fight about choosing and timing a small squad, not flooding the field.
+	/// by campaign zone, on an ordinary or boss stage. It keeps the fight about choosing and timing a squad, not
+	/// flooding the field. A swarm stage raises it: see GetFieldTroopCap.
 	/// </summary>
 	public int[] FieldTroopCapByZone { get; set; } = { 5, 5, 5, 6, 6, 6, 6, 7, 7, 7 };
+	// A swarm stage (at least SwarmFoesScale times its zone's usual number of foes, and no tougher on average) lets one
+	// more troop on the field for every SwarmFoesPerTroop extra foes, up to SwarmTroopCapScale times the zone's limit.
+	public float SwarmFoesScale { get; set; } = 1.25f;
+	public int SwarmFoesPerTroop { get; set; } = 3;
+	public float SwarmTroopCapScale { get; set; } = 2f;
 
-	public int GetFieldTroopCap(int stage)
+	/// <summary>The zone's troop limit (FieldTroopCapByZone), before any swarm.</summary>
+	public int GetZoneTroopCap(int stage)
 	{
 		if (FieldTroopCapByZone == null || FieldTroopCapByZone.Length == 0) return 6;
 		return Math.Max(1, FieldTroopCapByZone[Math.Clamp((stage - 1) / 10, 0, FieldTroopCapByZone.Length - 1)]);
+	}
+
+	/// <summary>
+	/// The stage's troop limit. Ordinary and boss stages take the zone's. A stage whose waves field at least
+	/// SwarmFoesScale times the foes of the median of its zone's non-boss stages, with an average health no more than a
+	/// tenth above theirs (many small foes, not many big ones), adds a troop per SwarmFoesPerTroop extra foes, so a
+	/// swarm can be met in kind.
+	/// It is worked out from the stage's waves as loaded, so a stage redesign or another wave version moves it.
+	/// </summary>
+	public int GetFieldTroopCap(int stage)
+	{
+		var cap = GetZoneTroopCap(stage);
+		var zone = (Math.Max(1, stage) - 1) / 10;
+		var self = StageFoes(stage);
+		if (self.Boss || self.Count == 0) return cap;
+		var others = new System.Collections.Generic.List<(int Count, float Health, bool Boss)>();
+		for (var n = zone * 10 + 1; n <= zone * 10 + 10; n++) others.Add(StageFoes(n));
+		var ordinary = others.Where(o => !o.Boss && o.Count > 0).ToList();
+		if (ordinary.Count == 0) return cap;
+		var count = Median(ordinary.Select(o => (float)o.Count));
+		var health = Median(ordinary.Select(o => o.Health));
+		if (self.Health > health * 1.1f || self.Count < count * SwarmFoesScale) return cap;
+		var extra = (int)MathF.Round((self.Count - count) / Math.Max(1, SwarmFoesPerTroop), MidpointRounding.AwayFromZero);
+		return Math.Min((int)MathF.Round(cap * SwarmTroopCapScale), cap + extra);
+	}
+
+	private static (int Count, float Health, bool Boss) StageFoes(int stage)
+	{
+		var entries = (GameData.GetStage(stage).Waves ?? Array.Empty<StageWaveDefinition>())
+			.SelectMany(w => w.Entries ?? Array.Empty<StageWaveEntryDefinition>())
+			.Select(e => (Unit: GameData.GetUnit(e.UnitId), e.Count)).ToList();
+		var count = entries.Sum(e => e.Count);
+		var health = count == 0 ? 0f : entries.Sum(e => e.Unit.MaxHealth * e.Count) / count;
+		return (count, health, entries.Any(e => e.Unit.IsBoss));
+	}
+
+	private static float Median(System.Collections.Generic.IEnumerable<float> values)
+	{
+		var sorted = values.OrderBy(v => v).ToArray();
+		var mid = sorted.Length / 2;
+		return sorted.Length % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2f;
 	}
 
 	public int GetMaxActiveEnemies(int stage)

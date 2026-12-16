@@ -16,6 +16,11 @@ public partial class CombatReviewSmoke
         var tuning = GameData.Combat;
         var cap = tuning.GetFieldTroopCap(1);
         Check(cap == 5 && tuning.GetFieldTroopCap(35) == 6 && tuning.GetFieldTroopCap(100) == 7, "The field holds 5 troops early, 6 from zone 4 and 7 from zone 8");
+        // Stage 84 sends 47 foes where its zone's other stages send about 30, none of them bigger than usual; stage 90
+        // is zone 9's boss.
+        var swarm = tuning.GetFieldTroopCap(84);
+        Check(swarm > tuning.GetZoneTroopCap(84) && swarm <= 2 * tuning.GetZoneTroopCap(84) && tuning.GetFieldTroopCap(90) == tuning.GetZoneTroopCap(90),
+            $"A swarm stage lets more troops on the field ({swarm} on stage 84), a boss stage keeps the zone's");
         deck.Initialize(new[] { "player_peasant", "player_shooter", "player_militia" }.Select(GameData.GetUnit));
         var line = tuning.PlayerBaseX + 150f;
         void Run(float seconds) { for (var t = 0f; t < seconds; t += 1f / 60) Invoke(battle, "SimulateUnits", 1f / 60f); }

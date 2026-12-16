@@ -5,8 +5,9 @@ using Godot;
 /// The squad's order and its size. Troops leave the wagon under Hold: they form a line a little in front of it, ranged
 /// and support troops just behind, and fight whatever comes to them without chasing it far. The order button on the
 /// left of the card dock sounds the charge, sending them at the stronghold, and calls them back to the line again.
-/// Only so many troops may stand on the field at once (FieldTroopCapByZone in combat_config.json; a crew of two counts
-/// once), so a battle is won by choosing which troops to send and when to push, not by flooding the field.
+/// Only so many troops may stand on the field at once (FieldTroopCapByZone in combat_config.json, raised on a swarm
+/// stage, see CombatTuning.GetFieldTroopCap; a crew of two counts once), so a battle is won by choosing which troops
+/// to send and when to push, not by flooding the field.
 /// </summary>
 public partial class BattleController
 {
@@ -20,7 +21,9 @@ public partial class BattleController
     private BattleActionCard _orderArt;
     private Label _orderLabel, _orderCount;
 
-    private int FieldTroopCap => _combat.GetFieldTroopCap(_stage);
+    private int _fieldTroopCap = -1;
+    // Worked out once a battle: it reads the stage's waves.
+    private int FieldTroopCap => _fieldTroopCap >= 0 ? _fieldTroopCap : _fieldTroopCap = _combat.GetFieldTroopCap(_stage);
 
     /// <summary>Troops on the field: one per deployment still standing, so a crew of two counts once.</summary>
     private int FieldTroops => _units.Where(u => u.Team == Team.Player && !u.IsDead && u.CrewGroup > 0 && !u.IsSummoned && !u.IsTacticalObject)

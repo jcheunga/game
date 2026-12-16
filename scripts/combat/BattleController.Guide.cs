@@ -19,7 +19,10 @@ public partial class BattleController
         var horn = GuidePage.Picture(RoyalArt.Item("tactic_war_horn"), new Vector2(64, 64), Colors.White);
         body.AddChild(GuidePage.Explained(horn, "Troops hold a line before the wagon and fight what reaches them. Charge (or C) sends them at the stronghold; Fall back calls them home.", 86));
         var shield = GuidePage.Picture(RoyalArt.Item("relic_guardian_shield"), new Vector2(64, 64), Colors.White);
-        body.AddChild(GuidePage.Explained(shield, $"Up to {FieldTroopCap} troops stand on the field at once. Gather a squad, then push together.", 86));
+        var zoneCap = _combat.GetZoneTroopCap(_stage);
+        body.AddChild(GuidePage.Explained(shield, FieldTroopCap > zoneCap
+            ? $"A swarm: up to {FieldTroopCap} troops stand on the field at once here ({zoneCap} on most stages). Meet it in kind."
+            : $"Up to {FieldTroopCap} troops stand on the field at once. Gather a squad, then push together.", 86));
         var roles = GuidePage.Grid(2);
         roles.AddThemeConstantOverride("v_separation", 6);
         body.AddChild(roles);

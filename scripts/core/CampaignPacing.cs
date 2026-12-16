@@ -18,10 +18,10 @@ public static class CampaignPacing
     /// Written by scripts/analysis/campaign_fit.py from CombatReviewSmoke --campaign-fit, which measures the strongest
     /// enemies a player who just reached the stage beats when their troops, spell and wagon are trained to the caps
     /// their first clears allow (s_cap) and when they are four levels and two wagon ranks behind (s_lag). Stages 1-70 sit
-    /// 82% of the way from s_lag to s_cap (since 15 December 2026, when the user asked for the campaign harder; 75%
-    /// from 9 November). From stage 71 a grinding player's troops are at or near level 20, so grinding can't lift the
-    /// squad further, and those stages take leaders at 34-58%, mid-bosses at 70% and bosses at 80%. Zones 6-9 are then
-    /// pushed 15% (zone 7 20%), because the playthrough's squads arrive there stronger than the fit's. A player who
+    /// 75% of the way from s_lag to s_cap (since 9 November 2026; a harder 82% with zones 6-9 pushed was tried on 15
+    /// December and dropped at the user's word). From stage 71 a grinding player's troops are at or near level 20, so
+    /// grinding can't lift the squad further, and those stages take leaders at 28-52%, mid-bosses at 65% and bosses at
+    /// 75%. Swarm stages let more troops on the field (CombatTuning.GetFieldTroopCap), and the fit plays them so. A player who
     /// never pays sits at about s_lag, so every stage asks for training they must grind gold for. Leaders stop at 2.25
     /// and at 0.6 above their zone's median leader (a fit far above its neighbours is usually two lucky seeds), and a
     /// stage can be capped where the playthrough finds a cliff. The first zone ramps in from s_lag. Campaign battles use it, and so do tower floors and event stages, which are
@@ -29,16 +29,16 @@ public static class CampaignPacing
     /// </summary>
     private static readonly float[] Strength =
     {
-        0.188f, 0.188f, 0.188f, 0.759f, 1.127f, 1.227f, 1.494f, 1.144f, 1.827f, 0.942f,
-        2.250f, 2.250f, 1.508f, 2.250f, 1.082f, 2.250f, 1.919f, 2.199f, 1.974f, 0.521f,
-        2.125f, 2.250f, 1.611f, 2.210f, 2.250f, 1.729f, 2.025f, 1.387f, 2.250f, 0.865f,
-        1.864f, 2.250f, 1.786f, 1.899f, 0.506f, 1.126f, 1.007f, 0.987f, 1.326f, 0.435f,
-        1.234f, 1.344f, 1.550f, 1.288f, 2.031f, 1.431f, 1.688f, 1.723f, 1.325f, 1.293f,
-        2.250f, 2.250f, 0.607f, 2.250f, 1.318f, 1.621f, 0.811f, 0.839f, 0.641f, 0.432f,
-        0.238f, 1.601f, 0.994f, 1.072f, 1.112f, 1.832f, 1.832f, 1.832f, 0.979f, 0.557f,
-        2.006f, 1.264f, 1.917f, 0.930f, 1.127f, 1.549f, 1.947f, 2.250f, 2.156f, 0.826f,
-        0.632f, 0.416f, 0.739f, 1.885f, 2.072f, 2.072f, 1.903f, 1.262f, 0.681f, 0.569f,
-        0.475f, 0.696f, 0.197f, 0.994f, 0.456f, 1.594f, 1.560f, 1.031f, 0.820f, 0.131f,
+        0.188f, 0.188f, 0.188f, 0.753f, 1.119f, 1.680f, 1.465f, 1.116f, 2.038f, 0.910f,
+        2.250f, 2.250f, 1.459f, 2.250f, 1.011f, 2.250f, 1.832f, 2.062f, 1.886f, 0.469f,
+        2.042f, 2.250f, 1.540f, 2.109f, 2.250f, 1.672f, 1.797f, 1.656f, 2.250f, 0.812f,
+        1.820f, 2.250f, 1.726f, 1.859f, 0.484f, 1.078f, 0.961f, 0.946f, 1.258f, 0.398f,
+        1.193f, 1.294f, 1.487f, 1.242f, 1.968f, 1.368f, 1.640f, 1.664f, 1.281f, 1.250f,
+        1.975f, 1.962f, 0.513f, 1.975f, 1.117f, 1.375f, 0.664f, 0.789f, 0.492f, 0.352f,
+        0.171f, 1.281f, 0.787f, 0.852f, 0.898f, 1.498f, 1.492f, 1.498f, 0.781f, 0.437f,
+        1.624f, 1.002f, 1.505f, 0.968f, 0.913f, 1.264f, 1.614f, 2.105f, 1.781f, 0.695f,
+        0.442f, 0.339f, 0.556f, 1.769f, 1.769f, 1.769f, 1.607f, 1.169f, 0.540f, 0.555f,
+        0.426f, 0.706f, 0.178f, 0.927f, 0.428f, 1.506f, 1.527f, 0.963f, 0.760f, 0.110f,
     };
 
     /// <summary>Test hook: when set, replaces the table (the --campaign-fit search and --playthrough-sim tuning use it).</summary>

@@ -37,7 +37,7 @@ public partial class BattleController
             return;
         }
         if(_elapsed<_rushNextWave)return;
-        _stageData=RushStage(_rushCleared);_stage=_stageData.StageNumber;
+        _stageData=RushStage(_rushCleared);_stage=_stageData.StageNumber;_fieldTroopCap=-1;
         _spawnDirector.Initialize(_stage,_stageData,_combat,GameData.GetEnemyUnits());
         var wave=BossRushCatalog.Waves[_rushCleared];
         foreach(var id in new[]{wave.BossUnitId}.Concat(wave.EscortUnitIds))

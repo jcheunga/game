@@ -320,10 +320,22 @@ has to be finished by four free seeds.
 | --- | --- | --- | --- |
 | 14 December (shares 0.75) | 1.24 | 31 (one seed) | $27.96 |
 | Shares 0.9, zones 6–9 pushed 30% (zone 7 45%) | 1.45 | 25, 55, 80, walled at 80 | $31.95–$104.67 |
-| Shares 0.82, zones 6–9 pushed 15% (zone 7 20%) (current) | 1.35 | 37, 42, 45, 72 | $78.90–$96.84 |
+| Shares 0.82, zones 6–9 pushed 15% (zone 7 20%) (pushed, then reverted) | 1.35 | 37, 42, 45, 72 | $78.90–$96.84 |
+| 14 December shares again, refitted on swarm stages (17 Dec, current) | 1.25 | 39 (one seed) | $37.95 |
 
 The push exists because the fit's "cap" and "lag" squads trail what the playthrough brings from zone 6: on the fitted
 strengths zones 6–9 went by without a loss. Stage 90 (zone 9's boss) takes no push (it cost one seed 29 losses in a
 row), and stages 88 and 92 less. With the goals, tower and events refitted on it, `playthrough_check.sh` passes: the
 free player needs 489 battles (324 grind replays) over 56 days, the spender $33.96 and 119 battles; the spender's
 seeds range much more than the free player's, since a few buys early decide its squad.
+
+The user found it too hard and asked to go back to the 14 December level, with the troop limit per stage. The
+17 December refit (above) passes `playthrough_check.sh` at 39 days and $37.95 ([squad orders](SQUAD_ORDERS.md#harder-campaign-tried-then-reverted-15-17-december-2026)).
+
+The fits now run through a resumable runner (`fitrun.py`, kept outside the repo): Godot's C# layer sometimes crashes
+when .NET's finalizer thread disposes a Godot array and that sets off engine work off the main thread
+("The caller thread can't call the function propagate_notification()"), and a process playing thousands of battles
+hits it every few hours. The runner keeps every finished stage and reruns only the missing ones. Forcing a GC from the
+sim doesn't help, and calling it inside a signal callback is fatal ("attempted to call a UnmanagedCallersOnly method
+from managed code"). Per-frame `GetChildren()` loops in the battle's ground shadows and the modal layout now index
+children instead, which makes the crash rarer for players too.

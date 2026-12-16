@@ -158,9 +158,13 @@ stages are built on campaign stages, so:
   0.000, since it lost at the fit less the margin), and `--event-fit` eased Midwinter Siege 3 (stage 66) to
   ×0.77 / ×0.87 and Harvest Moon Hunt 2 (stage 42) to ×1.06 / ×1.06. `--event-fit` takes `--event=id`,
   `--event-stage=n` and `--event-floor=h,d`, and `--tower-balance` and the fits take `--stall-debug`.
-- 15 December 2026: the campaign made harder ([squad orders](SQUAD_ORDERS.md#harder-campaign-15-december-2026)).
+- 15 December 2026: the campaign made harder ([squad orders](SQUAD_ORDERS.md#harder-campaign-tried-then-reverted-15-17-december-2026)).
   `--tower-fit --tower-lowest=-0.2` refitted all 100 floors (s from −0.136 to 0.101; all at the fit less the margin
   again, floor 61 included), and `--event-fit` set Midwinter Siege 1-5 to ×0.73 / ×0.84, ×1.03 / ×1.05, ×0.62 / ×0.77
   (`--up` fitted ×0.71 / ×0.83, and `--events` lost a seed at ×0.69 / ×0.82), ×0.74 / ×0.85 and ×0.80 / ×0.89 (4 and 5 below their fits of ×0.79 / ×0.88 and ×0.86 / ×0.93, where
   `--events` lost a seed), and Harvest Moon
   Hunt 2, 4 and 5 to ×1.01 / ×1.03, ×0.84 / ×0.92 and ×0.91 / ×0.97.
+- 17 December 2026: the harder campaign reverted to the 14 December level, with swarm stages
+  ([squad orders](SQUAD_ORDERS.md#harder-campaign-tried-then-reverted-15-17-december-2026)). All 100 floors refitted
+  (s from −0.133 to 0.107; floor 61 at −0.060, since `--tower` lost it at the fit less the margin); `--event-fit`
+  kept every event's values.

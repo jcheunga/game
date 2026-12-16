@@ -1,11 +1,11 @@
 {
   "_readme": "Launch values for the public website. Fill every field, then run: python3 scripts/tools/build_site.py --strict. See docs/WEBSITE.md.",
-  "_publisher": "Published by an individual first (decided 2026-12-16, docs/LAUNCH_CHECKLIST.md section 1) under the studio name Kettlefort Games, which isn't registered with ASIC yet (see the checklist). The pages name the publisher as '<trading_name>, operated by <legal_name>'; the privacy policy's data controller is legal_name. support_email is left empty until the studio's new inbox exists; effective_date is set on launch day. Switch publisher_type to company when a company takes over.",
+  "_publisher": "Published by an individual first (decided 2026-12-16, docs/LAUNCH_CHECKLIST.md section 1) under the studio name Kettlefort Games, which isn't registered with ASIC yet (see the checklist). The pages name the publisher as '<trading_name>, operated by <legal_name>'; the privacy policy's data controller is legal_name. support_email is the studio's Gmail (kettlefortgames@gmail.com, made 2026-12-17); effective_date is set on launch day. Switch publisher_type to company when a company takes over.",
   "domain": "crownroad.game",
   "legal_name": "Jason Cheung",
   "trading_name": "Kettlefort Games",
   "publisher_type": "individual",
-  "support_email": "",
+  "support_email": "kettlefortgames@gmail.com",
   "governing_law": "Victoria, Australia",
   "effective_date": "",
   "links": {

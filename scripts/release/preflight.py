@@ -78,7 +78,7 @@ def main():
           "Every product in data/shop_products.json needs appleProductId and googleProductId.")
 
     site = json.loads((ROOT / "site/site.json").read_text(encoding="utf-8"))
-    missing = [key for key in ("domain", "legal_name", "support_email", "governing_law", "effective_date") if not site.get(key)]
+    missing = [key for key in ("domain", "legal_name", "publisher_type", "support_email", "governing_law", "effective_date") if not site.get(key)]
     links = (ROOT / "scripts/core/SiteLinks.cs").read_text(encoding="utf-8")
     base = re.search(r'Base = "https://([^"/]+)"', links)
     check("both", base and base.group(1) == site.get("domain"), f"The game's website links use {site.get('domain')}",

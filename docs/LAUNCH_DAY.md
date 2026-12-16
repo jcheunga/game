@@ -67,8 +67,10 @@ the change.
 
 ## 4. Submit and roll out in stages
 
-- **Google Play:** promote the tested internal build to production as a
-  staged rollout. Start at 5 to 10 %, hold at least a day, then 25 %, 50 %
+- **Google Play:** the personal Play account needs production access first:
+  the 14-day, 12-tester closed test and Google's review
+  ([LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) section 13). Then promote the
+  tested build to production as a staged rollout. Start at 5 to 10 %, hold at least a day, then 25 %, 50 %
   and 100 % while the triggers below stay quiet.
 - **App Store:** submit the tested TestFlight build and turn on phased
   release. Apple raises it over 7 days (1, 2, 5, 10, 20, 50, then 100 %); it

@@ -36,11 +36,19 @@ CONFIG = SITE / "site.json"
 
 REQUIRED = {
     "domain": "the public hostname, for example crownroad.game",
-    "legal_name": "the person or company that publishes the game",
+    "legal_name": "the legal name of the person (or, later, the company) that publishes the game",
     "support_email": "a monitored inbox for players, privacy and security requests",
     "governing_law": "the jurisdiction whose law governs the terms, for example New South Wales, Australia",
     "effective_date": "the date the privacy policy and terms take effect (YYYY-MM-DD)",
 }
+# Who publishes the game: an individual first (decided 2026-12-16), a company later. It sets how the privacy policy
+# and terms introduce the data controller, and the publisher's schema.org type on the home page.
+PUBLISHER_TYPES = {
+    "individual": {"publisher_note": ", an individual developer", "publisher_schema_type": "Person"},
+    "company": {"publisher_note": "", "publisher_schema_type": "Organization"},
+}
+# A name goes into the pages as is, so keep out anything HTML or the templates would read as markup.
+NAME_RE = re.compile(r"^[^<>&\"{}\n\r]{2,80}$")
 LINKS = ("app_store", "google_play", "web_play")
 # How each store link's platform is named in prose and in the home page's schema.org gamePlatform.
 PLATFORMS = {"app_store": ("iPhone", "iOS"), "google_play": ("Android", "Android"), "web_play": ("the web", "Web browser")}
@@ -84,6 +92,34 @@ def load_values(config_path: Path, strict: bool, expect_domain: str | None, prob
             values[key] = f"[set {key} in site/site.json]"
         else:
             values[key] = raw
+
+    publisher_type = str(config.get("publisher_type") or "").strip().lower()
+    if not publisher_type:
+        report(f"site.json: set \"publisher_type\" to one of {', '.join(PUBLISHER_TYPES)}")
+    elif publisher_type not in PUBLISHER_TYPES:
+        problems.error(f"site.json: \"publisher_type\" must be one of {', '.join(PUBLISHER_TYPES)}, not {publisher_type!r}")
+    values.update(PUBLISHER_TYPES.get(publisher_type, PUBLISHER_TYPES["individual"]))
+
+    # The studio name the publisher trades under (optional). The pages then name the publisher as
+    # "<trading_name>, operated by <legal_name>"; the privacy policy's data controller stays legal_name.
+    legal = str(config.get("legal_name") or "").strip()
+    trading = str(config.get("trading_name") or "").strip()
+    for key, name in (("legal_name", legal), ("trading_name", trading)):
+        if name and not NAME_RE.match(name):
+            problems.error(f"site.json: \"{key}\" must be 2 to 80 characters on one line, without < > & \" {{ }}: {name!r}")
+    legal_shown = values["legal_name"]
+    if trading:
+        values["publisher_name"] = f"{trading}, operated by {legal_shown}"
+        values["publisher_note"] = ""
+        publisher = {"@type": "Organization", "name": trading}
+        if publisher_type == "company":
+            publisher["legalName"] = legal_shown
+        else:
+            publisher["founder"] = {"@type": "Person", "name": legal_shown}
+    else:
+        values["publisher_name"] = legal_shown
+        publisher = {"@type": values["publisher_schema_type"], "name": legal_shown}
+    values["publisher_json"] = json.dumps(publisher, ensure_ascii=False)
 
     domain = str(config.get("domain") or "").strip().lower()
     if domain and not DOMAIN_RE.match(domain):

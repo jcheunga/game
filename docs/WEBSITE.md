@@ -9,7 +9,7 @@ third-party request is Google Fonts.
 
 | Path | What it is |
 | --- | --- |
-| `site/site.json` | Launch values: domain, publisher name, support email, governing law, effective date, store links |
+| `site/site.json` | Launch values: domain, publisher name, studio name and type, support email, governing law, effective date, store links |
 | `site/src/` | Page templates, images, icons, `robots.txt`, `sitemap.xml`, `security.txt` |
 | `site/src/_partials/` | Shared head, navigation and footer |
 | `scripts/tools/build_site.py` | Renders `site/src` into `site/dist` and checks links, anchors, images, sitemap and page heads |
@@ -36,12 +36,29 @@ included, use `scripts/release/deploy_site.sh --dev` (http://localhost:8787). `.
 1. **Fill in `site/site.json`.** The deploy refuses to build the site until
    every field below is set:
    - `domain`: the bare hostname, for example `crownroad.game`.
-   - `legal_name`: the person or company that publishes the game. It appears in
-     the footer and as the data controller in the privacy policy.
+   - `legal_name`: the full legal name of whoever publishes the game. For now
+     that's you as an individual (decided 2026-12-16, see
+     [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) section 1), spelled exactly as
+     the stores show the seller. It appears in the footer, in the terms, and
+     as the data controller in the privacy policy.
+   - `trading_name` (optional): the studio name, `Kettlefort Games`. When
+     set, the footer, the terms, the privacy policy's contact and the home
+     page's structured data name the publisher as "Kettlefort Games,
+     operated by Jason Cheung"; the data controller stays `legal_name`. Don't
+     deploy it until the name is registered with ASIC
+     ([LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) section 2). Names can't
+     contain `< > & " { }`.
+   - `publisher_type`: `individual` (set) or `company`. With `individual` and
+     no `trading_name`, the privacy policy and terms introduce the publisher
+     as "an individual developer" and the home page's structured data marks
+     the publisher as a Person; with a `trading_name`, the studio is an
+     Organization whose founder is `legal_name` (a company: its legal name). Switch it to `company`, with the company's `legal_name`, when a
+     company takes the game over.
    - `support_email`: a monitored inbox. It receives player support, data
      deletion requests and security reports, and is published in
      `/.well-known/security.txt`.
-   - `governing_law`: for example `New South Wales, Australia`.
+   - `governing_law`: the Australian state you live in, for example
+     `New South Wales, Australia`.
    - `effective_date`: `YYYY-MM-DD`, the day the privacy policy and terms apply.
    - `admob_publisher_id`: the AdMob publisher ID (the release preflight needs it),
      `pub-` and 16 digits. The build then publishes `/app-ads.txt`, which AdMob

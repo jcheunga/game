@@ -124,7 +124,8 @@ its SDK needs; **[Check]** each against AdMob's current help pages ("Data disclo
 Do these before the first store build; the release preflight needs the IDs.
 
 1. Create a Google AdMob account (Google signs you in with the account that owns the Play Console app) and add
-   payment and tax details.
+   payment and tax details: an individual account for now, with a W-8BEN (not W-8BEN-E), as in
+   [LAUNCH_CHECKLIST.md](../LAUNCH_CHECKLIST.md) section 1.
 2. Add two apps, Android `com.crownroad.game` and iOS `com.crownroad.game`, and a **Rewarded** ad unit in each.
 3. Copy the two app IDs (`ca-app-pub-…~…`) and two ad unit IDs (`ca-app-pub-…/…`) into the settings above,
    and the publisher ID (`pub-…`) into site/site.json.

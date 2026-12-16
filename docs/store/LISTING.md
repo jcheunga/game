@@ -10,7 +10,12 @@ was measured by the script at the end of this file, not by eye. Rerun it after
 any edit.
 
 Placeholders in square brackets, such as `[publisher name]`, can't be filled
-from the repo.
+from the repo. The publisher is an individual for now (decided 2026-12-16,
+[LAUNCH_CHECKLIST.md](../LAUNCH_CHECKLIST.md) section 1), trading as
+Kettlefort Games: `[publisher name]` is "Kettlefort Games, operated by
+Jason Cheung", as on the website (`site/site.json`). The App Store's seller
+name is always the legal name, Jason Cheung. Use the studio name only once
+it's registered with ASIC (checklist section 2).
 
 ## What the copy is based on
 

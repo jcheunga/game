@@ -192,14 +192,17 @@ requirement until a migration and both signed exports have been verified.
 - [ ] Choose the first release scope: Android, iOS, or both; whether internet
   rooms and desktop/web checkout are included. Record target countries, age
   audience, languages, launch date, and a rollback decision-maker.
-- [ ] Provide legal publisher name, support contact, public website/domain,
-  privacy-policy URL, terms/support/refund process, and rights/approval for all
-  code, art, music, fonts, and marketing copy. Have an appropriate reviewer
-  check privacy and consumer-law obligations in the launch countries.
+- [ ] Provide legal publisher name (an individual first, decided 2026-12-16:
+  your own legal name; see LAUNCH_CHECKLIST.md section 1), support contact,
+  public website/domain, privacy-policy URL, terms/support/refund process, and
+  rights/approval for all code, art, music, fonts, and marketing copy. Have an
+  appropriate reviewer check privacy and consumer-law obligations in the
+  launch countries.
 - [ ] Establish the Apple Developer/App Store Connect and Google Play Console
-  accounts. For paid products, complete each store's applicable agreements,
-  payments profile, tax, and banking setup. Grant release staff least-privilege
-  console access; do not share owner passwords.
+  accounts, as personal (individual) accounts for now; no D-U-N-S number. For
+  paid products, complete each store's applicable agreements, payments
+  profile, tax (W-8BEN for an individual), and banking setup. Grant release
+  staff least-privilege console access; do not share owner passwords.
 - [ ] Provide a production domain and hosting account, a managed PostgreSQL
   provider with a pooled verified-TLS URL, a VM or equivalent Docker host,
   monitored backup/restore capability, and an on-call alert destination.

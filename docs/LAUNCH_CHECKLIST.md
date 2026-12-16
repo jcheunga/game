@@ -100,24 +100,86 @@ What follows needs real accounts, a domain, a deployed server and phones.
 
 ## 1. Decisions
 
-- [ ] **A domain you own.** Apple only accepts HTTPS return URLs on a real
-  domain, and the server needs one for its certificate.
-- [x] **Publisher: a company, not an individual.** Decided (2026-11-04). Both
-  stores then want an organisation account. **[Check]** the stores' current
-  enrollment pages, but expect:
-  - A registered legal entity. Apple doesn't accept a trade name (DBA) alone.
-  - The company's **D-U-N-S number**, with the name and address exactly as
-    registered. Look it up first; requesting a new one is free but can take
-    days to weeks. Start this before anything else in section 2.
-  - A public website on a domain the company owns (Apple checks it), and an
-    email address at that domain for the enrollment.
-  - Authority to sign legal agreements for the company.
-  - The company's legal name as the seller on both stores and in
-    `site/site.json` (`legal_name`).
-  - Google Play's 12-tester closed test (section 2) doesn't apply to
-    organisation accounts.
-  - In the EU the company is a trader: both stores show its address, phone
-    and email to EU players.
+- [ ] **A domain you own.** Apple's individual enrollment doesn't need one,
+  but the game still does: Apple only accepts HTTPS return URLs on a real
+  domain (Sign in with Apple, section 8), the server needs one for its
+  certificate, and the stores link the website's privacy, support and
+  deletion pages on it.
+- [x] **Publisher: an individual first, a company later.** Decided
+  (2026-12-16), replacing the 2026-11-04 decision to publish through an
+  Australian Pty Ltd: a company plus its store accounts cost too much before
+  launch. Both stores get **personal (individual) accounts** in your own legal
+  name; a company can take the game over later ("Moving to a company later"
+  below). The game
+  sells in-app purchases and shows ads, so both accounts are monetizing.
+  **[Check]** the stores' current enrollment and policy pages when you sign
+  up, but expect:
+  - **Google Play's closed test before production.** A personal account made
+    after 13 Nov 2023 must run a closed test with **at least 12 testers opted
+    in for 14 days in a row** before it can apply for production access, and
+    Google then reviews the application (up to about a week). Plan about
+    **3 weeks** from the first closed-test build to the production release,
+    and line up the testers early: friends and family on Android phones, each
+    opting in with a Google account and keeping the test installed for the
+    full 14 days. Start the closed test as soon as a signed build with the
+    live server works (section 12), so the 14 days run alongside the rest of
+    the launch work.
+  - **Play shows your home address.** On a monetizing personal account, Play
+    shows the full address from your payments profile on the store listing,
+    to everyone, along with your legal name and a contact email and phone.
+    If you don't want your home address public, put a business address (a
+    virtual office, for example) in the payments profile before the first
+    monetized release. **[Check]** whether Play accepts a P.O. Box there.
+  - **Apple shows your personal legal name as the seller** on the App Store
+    listing and on every purchase receipt. It can't be a nickname or a
+    business name. Apple verifies your identity at enrollment (usually with
+    photo ID in the Apple Developer app).
+  - **EU trader details.** Selling in-app purchases makes you a trader under
+    the EU Digital Services Act, so both stores show EU players an address, a
+    phone number and an email address. App Store Connect accepts a P.O. Box
+    as the address for an individual; on Play it's the payments-profile
+    address above. Use a support phone number you're happy to publish.
+  - **Tax forms: W-8BEN, not W-8BEN-E.** Both stores ask a non-US individual
+    for the W-8BEN, which claims the Australia–US treaty rate on US sales
+    (Apple: Agreements, Tax, and Banking; Google: the payments profile and
+    AdMob). Give your Australian tax file number as the foreign tax ID if
+    asked. **[Check]** the form's questions in each console.
+  - **An ABN if you run it as a business.** A sole-trader ABN is free from
+    the Australian Business Register and needs no company. Apply once the game
+    is a business (selling for profit), and quote it where the stores or
+    AdMob ask for a business number. GST registration is a separate step,
+    needed only above the turnover threshold. **[Check]** both with an
+    accountant.
+  - **No D-U-N-S number** for now. It's needed only for organisation
+    accounts, so the D-U-N-S steps wait until a company takes over.
+  - **Moving to a company later.** Register the Pty Ltd and its D-U-N-S
+    number, then:
+    - Google Play: open an organisation Play Console account for the
+      company and send an **app transfer request** from the personal account
+      (Play Console → Settings → app transfer). The listing, purchases,
+      reviews and Play Games project move with the app. **[Check]** that Play
+      Games player IDs survive the transfer.
+    - Apple: ask Apple Developer Support to **convert the membership from
+      individual to organisation**. The Team ID stays the same, so Game
+      Center's team-scoped player IDs and Sign in with Apple's user IDs, which
+      the server keys accounts by, don't change. Moving the app to a
+      different Apple team instead would change both and need a migration.
+    - Then change `legal_name` and `publisher_type` in `site/site.json`,
+      update the privacy policy's and terms' effective date, and redo the
+      tax forms (W-8BEN-E for the company).
+  - **Studio name: Kettlefort Games** (chosen 2026-12-17), the publisher
+    name for all your games. The website names the publisher as "Kettlefort
+    Games, operated by Jason Cheung" and the privacy policy names Jason
+    Cheung as the data controller (`site/site.json`: `legal_name`,
+    `trading_name`, `publisher_type` = `individual`). Using a name other than
+    your own for business in Australia needs it registered as a business name
+    with ASIC first (section 2). Apple still shows your legal name as the
+    seller; Play's developer name can be the studio name.
+- [x] ~~**Publisher: a company, not an individual.**~~ Decided 2026-11-04,
+  reversed 2026-12-16 (above). The company route needs a registered Pty Ltd,
+  its D-U-N-S number from illion (Dun & Bradstreet), a website on a domain the
+  company owns, authority to sign for the company, and W-8BEN-E tax forms.
+  Organisation Play accounts skip the 12-tester closed test.
 - [x] **Launch platforms: Android, iOS or both.** Decided (2026-10-28): both.
   For Android only, leave
   `APPLE_IAP_PRIVATE_KEY_SOURCE` unset in `.env.production` (section 3). The
@@ -145,17 +207,43 @@ What follows needs real accounts, a domain, a deployed server and phones.
 
 ## 2. Accounts
 
-- [ ] **Google Play Console**: $25 once. Play Games and Android purchases.
-  Sign up as an organisation (section 1).
+- [ ] **Google Play Console**: US$25 once. Play Games and Android purchases.
+  Sign up as an **individual (personal account)** in your legal name (section
+  1). Google verifies your identity and contact details, and may ask you to
+  confirm access to an Android phone through the Play Console app.
   **A personal account can't publish straight away:** accounts made after
   13 Nov 2023 must first run a closed test with at least 12 testers opted in
   for 14 days in a row, then request production access (about three weeks in
-  all). Organisation accounts skip this but need a D-U-N-S number. [Check]
-  Play Console Help for the current numbers when you sign up (noted
-  2026-11-04).
-- [ ] **Apple Developer Program**: $99 a year. Game Center, Sign in with Apple
-  and iOS. Enroll as an organisation (section 1). Apple verifies the company
-  with Dun & Bradstreet and may phone to confirm you can sign for it.
+  all; see section 1 for lining up testers). Set up the payments profile with
+  the address you're willing to have shown on the listing before the first
+  monetized release. [Check] Play Console Help for the current numbers when
+  you sign up (noted 2026-11-04, confirmed as the plan 2026-12-16).
+- [ ] **Apple Developer Program**: US$99 a year (about A$149; the
+  enrollment page shows the local price). Game Center, Sign in with Apple and
+  iOS. Enroll as an **individual** with your Apple Account (two-factor
+  authentication on), in your legal name, which becomes the App Store seller
+  name (section 1). Apple verifies your identity, usually with photo ID in
+  the Apple Developer app. No D-U-N-S number or website check for an
+  individual.
+- [ ] ~~**D-U-N-S number from illion**~~: not needed for now. Only
+  organisation accounts need one; request it when a company takes over the
+  game (section 1).
+- [ ] **Tax and payout details** in both stores and AdMob: a **W-8BEN** (not
+  W-8BEN-E), your Australian bank account, and a sole-trader ABN if you have
+  one (section 1). Apple: Agreements, Tax, and Banking, with the Paid Apps
+  Agreement. Google: the payments profile, shared by Play Console and AdMob.
+- [ ] **Register "Kettlefort Games" as a business name with ASIC**, before
+  the name is used publicly: before the website deploys (it names the studio)
+  and before it goes into a store's developer name. It needs an ABN first:
+  apply for a free sole-trader ABN at the Australian Business Register, then
+  register the name on ASIC Connect (a fee for 1 or 3 years). **[Check]**
+  the name is still free on ASIC's business name search before you apply.
+  Until it's registered, either hold the website deploy or remove
+  `trading_name` from `site/site.json` so the pages name only Jason Cheung.
+- [ ] **EU trader details.** Declare trader status in App Store Connect
+  (Business) and Play Console (Account details) with the address, phone and
+  email to publish (section 1). Without it, the stores stop offering the game
+  in the EU.
 - [ ] **Google Cloud**: free. Google sign-in client and the Play Games server
   client.
 - [ ] **A transactional email service**, such as Postmark, Amazon SES or
@@ -448,6 +536,13 @@ handling of every outcome passes on desktop
 
 ## 13. Before store review
 
+- [ ] **Google Play closed test (personal account).** As soon as a signed
+  Android build passes the Android checks in section 12, publish it to a
+  closed testing track and get at least 12 testers opted in. Keep them opted
+  in for 14 days in a row, fix what they report, then apply for production
+  access in Play Console (Dashboard). Google's review takes up to about a
+  week. Only then can the build go to production ([LAUNCH_DAY.md](LAUNCH_DAY.md)
+  section 4). Budget about 3 weeks; see section 1.
 - [x] Use the official Google and Apple sign-in button designs. Done
   2026-10-23: Account's sign-in buttons are drawn to
   [Google's branding guidelines](https://developers.google.com/identity/branding-guidelines),

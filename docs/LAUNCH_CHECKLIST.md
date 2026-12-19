@@ -127,9 +127,12 @@ What follows needs real accounts, a domain, a deployed server and phones.
   - **Play shows your home address.** On a monetizing personal account, Play
     shows the full address from your payments profile on the store listing,
     to everyone, along with your legal name and a contact email and phone.
-    If you don't want your home address public, put a business address (a
-    virtual office, for example) in the payments profile before the first
-    monetized release. **[Check]** whether Play accepts a P.O. Box there.
+    You don't want your home address public, so the payments profile gets
+    a virtual office's street address instead (chosen 2026-12-17), set
+    before the trader declaration and the first monetized release. Google
+    doesn't accept a P.O. Box there, and may ask for proof that the address
+    matches the payments profile. **[Check]** that Google accepts the
+    virtual office address for a personal account.
   - **Apple shows your personal legal name as the seller** on the App Store
     listing and on every purchase receipt. It can't be a nickname or a
     business name. Apple verifies your identity at enrollment (usually with

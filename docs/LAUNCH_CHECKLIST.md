@@ -400,7 +400,12 @@ Play yet.
   knows, installed by a tester.
 - [ ] Create the fourteen one-time products with the Google product IDs in
   `data/shop_products.json` (`gold_pouch` through `shard_reliquary`), with
-  prices and titles, and activate them.
+  prices and titles, and activate them. `scripts/release/play_products.py
+  --key server/secrets/google-play-service-account.json` does all fourteen:
+  it takes the Play names and descriptions from `docs/store/LISTING.md`,
+  lets Play convert each US price to every region, and activates them. The
+  service account needs "Manage store presence" in Play Console for this.
+  `--dry-run` shows what it would send.
 - [ ] In Google Cloud, turn on the **Google Play Android Developer API**,
   create a service account and download a JSON key for it. Save it as
   `server/secrets/google-play-service-account.json` (section 3). Keep

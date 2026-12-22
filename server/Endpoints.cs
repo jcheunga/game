@@ -2109,9 +2109,9 @@ public static class Endpoints
             return Results.BadRequest(new { error = "invalid price mapping" });
 
         if (string.IsNullOrWhiteSpace(successUrl))
-            successUrl = "https://crownroad.game/purchase/success";
+            successUrl = "https://crownroad.kettlefort.com/purchase/success";
         if (string.IsNullOrWhiteSpace(cancelUrl))
-            cancelUrl = "https://crownroad.game/purchase/cancel";
+            cancelUrl = "https://crownroad.kettlefort.com/purchase/cancel";
 
         Stripe.StripeConfiguration.ApiKey = stripeKey;
 

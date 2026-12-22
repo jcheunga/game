@@ -5,8 +5,9 @@
 #   scripts/release/deploy_site.sh --dev    # preview build, served locally by Wrangler at http://localhost:8787
 #
 # The first deploy asks Wrangler to sign in to your Cloudflare account in the browser (or set CLOUDFLARE_API_TOKEN).
-# The domain must already be a zone on that account; the deploy attaches it and its www. alias as custom domains,
-# and Cloudflare issues their certificates. Nothing on the game server is involved. See docs/WEBSITE.md.
+# The domain (or its parent, for a subdomain such as crownroad.kettlefort.com) must already be a zone on that
+# account; the deploy attaches it as a custom domain, plus a www. alias for a bare domain only, and Cloudflare
+# issues their certificates. Nothing on the game server is involved. See docs/WEBSITE.md.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -26,6 +27,14 @@ mode="deploy"
 
 DOMAIN="$(python3 -c 'import json; print(json.load(open("site/site.json"))["domain"].strip().lower())')"
 [[ -n "$DOMAIN" ]] || { echo "Set \"domain\" in site/site.json first." >&2; exit 1; }
+
+# A bare domain (example.com) also gets www.example.com, which worker.js redirects; a subdomain doesn't.
+WWW_ROUTE=""
+WWW_NOTE=""
+if [[ "$(tr -cd '.' <<<"$DOMAIN" | wc -c | tr -d ' ')" == "1" ]]; then
+	WWW_ROUTE=$',\n    { "pattern": "www.'"$DOMAIN"'", "custom_domain": true }'
+	WWW_NOTE=" and https://www.$DOMAIN/ (it should redirect)"
+fi
 
 if [[ "$mode" == "deploy" ]]; then
 	python3 scripts/tools/build_site.py --strict --domain "$DOMAIN"
@@ -47,8 +56,7 @@ cat > "$CONFIG" <<EOF
     "run_worker_first": true
   },
   "routes": [
-    { "pattern": "$DOMAIN", "custom_domain": true },
-    { "pattern": "www.$DOMAIN", "custom_domain": true }
+    { "pattern": "$DOMAIN", "custom_domain": true }$WWW_ROUTE
   ],
   "workers_dev": false,
   "preview_urls": false,
@@ -61,4 +69,4 @@ if [[ "$mode" == "dev" ]]; then
 fi
 
 npx --yes "wrangler@$WRANGLER_VERSION" deploy --config "$CONFIG"
-echo "Deployed. Check https://$DOMAIN/ and https://www.$DOMAIN/ (it should redirect)."
+echo "Deployed. Check https://$DOMAIN/$WWW_NOTE."

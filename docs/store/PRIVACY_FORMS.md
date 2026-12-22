@@ -33,7 +33,7 @@ Play Console → the app → **App content** (under Policy and programs) →
 | 1 | Does your app collect or share any of the required user data types? | **Yes** | |
 | 2 | Is all of the user data collected by your app encrypted in transit? | **Yes** | HTTPS to the API, TLS from the server to Google, Apple and the mail service. **[Check]** the release build's `crownroad/network/api_base_url` starts with `https://` |
 | 3 | Which of the following methods of account creation does your app support? | **OAuth** and **Other** | OAuth: Google, and Sign in with Apple if you set it up (it is optional and Android-only for 1.0). Each shows only when the server offers it. Other, described as: "Email with a one-time code, Google Play Games, and a guest profile the game creates automatically." **[Check]** the console's options |
-| 4 | Delete account URL | `https://crownroad.game/support#delete-data` | The page explains in-app deletion (Settings → Account → Delete account) and email for players who can't open the game |
+| 4 | Delete account URL | `https://crownroad.kettlefort.com/support#delete-data` | The page explains in-app deletion (Settings → Account → Delete account) and email for players who can't open the game |
 | 5 | Do you provide a way for users to request that some or all of their data is deleted, without requiring them to delete their account? | **No** | The game deletes at account level. Turning analytics or crash reports off stops new data but doesn't delete what was sent; the server deletes analytics after 30 days and crash reports after 90. If you decide support will take partial deletion requests by email, answer Yes. **[Check]** this question appears; older versions of the form asked only "Do you provide a way for users to request that their data is deleted?", which is **Yes** |
 | 6 | Independent security review (optional badge) | Skip | No review done |
 
@@ -142,8 +142,8 @@ Next to Privacy Policy, press **Edit**:
 
 | Field | Value |
 | --- | --- |
-| Privacy Policy URL | `https://crownroad.game/privacy` |
-| User Privacy Choices URL (optional) | `https://crownroad.game/privacy#your-rights` |
+| Privacy Policy URL | `https://crownroad.kettlefort.com/privacy` |
+| User Privacy Choices URL (optional) | `https://crownroad.kettlefort.com/privacy#your-rights` |
 
 **Save.** The game links the same policy from Settings → Account → **Privacy
 policy** (`scripts/core/SiteLinks.cs`), which Apple's guideline 5.1.1(i)

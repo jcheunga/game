@@ -11,7 +11,7 @@ sign-in options. Field names below are from that version. Check them against
 the live response.
 
 Placeholders: `[support email]`, `[api domain]` (for example
-`api.crownroad.game`), `[status channel]`, `[support database role]`.
+`crownroad-api.kettlefort.com`), `[status channel]`, `[support database role]`.
 
 ## Before you start
 
@@ -76,7 +76,7 @@ a transaction.
 - **Device and operating system**, and the store they bought from.
 
 Players reach the support page from the game too: Settings → Account → **Help
-and support** opens `https://crownroad.game/support`.
+and support** opens `https://crownroad.kettlefort.com/support`.
 
 ### What never to ask for
 

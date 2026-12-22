@@ -1,10 +1,11 @@
 // Cloudflare Worker for the public website. Static files come from site/dist (Workers static assets, bound as
-// ASSETS); this script runs first on every request to redirect www, fill in shared challenge links and add the
+// ASSETS); this script runs first on every request to redirect www and plain http, fill in shared challenge links and add the
 // security and cache headers. Deployed by scripts/release/deploy_site.sh; see docs/WEBSITE.md.
 
 const CHALLENGE_CODE = /^CH-[0-9]{1,3}-[A-Z]{3}-[0-9]{1,6}$/;
 const CHALLENGE_PATH = /^\/challenge\/([^/]+)$/;
 const STATIC = /^\/(assets\/|favicon\.ico$|favicon-32\.png$|apple-touch-icon\.png$)/;
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
 
 const SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000",
@@ -21,8 +22,9 @@ const SECURITY_HEADERS = {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.hostname.startsWith("www.")) {
-      url.hostname = url.hostname.slice(4);
+    if (url.hostname.startsWith("www.") || (url.protocol === "http:" && !LOCAL.test(url.hostname))) {
+      url.hostname = url.hostname.replace(/^www\./, "");
+      url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
 

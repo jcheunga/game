@@ -234,7 +234,7 @@ Not recommended for this release.
 
 | Declaration | Answer | Why |
 | --- | --- | --- |
-| Privacy policy | `https://crownroad.game/privacy` | |
+| Privacy policy | `https://crownroad.kettlefort.com/privacy` | |
 | App access | All functionality available without special access | See [REVIEW_NOTES.md](REVIEW_NOTES.md) |
 | Ads | **Yes, my app contains ads**, from the first release, even while the server's switch is off | [ADS.md](ADS.md) |
 | Content rating | IARC, above | |
@@ -245,7 +245,7 @@ Not recommended for this release.
 | Financial features | None. In-app packs of game currency aren't financial features | |
 | Health apps | None | |
 | News app | No | |
-| Account deletion | `https://crownroad.game/support#delete-data`, plus in the app | Settings → Account → Delete account |
+| Account deletion | `https://crownroad.kettlefort.com/support#delete-data`, plus in the app | Settings → Account → Delete account |
 | Real-money gambling, games and contests | Not applicable | |
 
 ## Findings

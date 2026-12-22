@@ -4,7 +4,7 @@
 /// </summary>
 public static class SiteLinks
 {
-	public const string Base = "https://crownroad.game";
+	public const string Base = "https://crownroad.kettlefort.com";
 	public const string Privacy = Base + "/privacy";
 	public const string Terms = Base + "/terms";
 	public const string Support = Base + "/support";

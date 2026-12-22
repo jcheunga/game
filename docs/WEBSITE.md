@@ -35,18 +35,18 @@ included, use `scripts/release/deploy_site.sh --dev` (http://localhost:8787). `.
 
 1. **Fill in `site/site.json`.** The deploy refuses to build the site until
    every field below is set:
-   - `domain`: the bare hostname, for example `crownroad.game`.
+   - `domain`: the bare hostname, for example `crownroad.kettlefort.com`.
    - `legal_name`: the full legal name of whoever publishes the game. For now
      that's you as an individual (decided 2026-12-16, see
      [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) section 1), spelled exactly as
      the stores show the seller. It appears in the footer, in the terms, and
      as the data controller in the privacy policy.
-   - `trading_name` (optional): the studio name, `Kettlefort Games`. When
+   - `trading_name` (optional): the registered business name, `Kettlefort`. When
      set, the footer, the terms, the privacy policy's contact and the home
-     page's structured data name the publisher as "Kettlefort Games,
-     operated by Jason Cheung"; the data controller stays `legal_name`. Don't
-     deploy it until the name is registered with ASIC
-     ([LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) section 2). Names can't
+     page's structured data name the publisher as "Kettlefort, operated by
+     Jason Cheung"; the data controller stays `legal_name`. The name is
+     registered with ASIC ([LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md)
+     section 2); use only a registered name here. Names can't
      contain `< > & " { }`.
    - `publisher_type`: `individual` (set) or `company`. With `individual` and
      no `trading_name`, the privacy policy and terms introduce the publisher
@@ -69,26 +69,30 @@ included, use `scripts/release/deploy_site.sh --dev` (http://localhost:8787). `.
 3. **Put the domain on Cloudflare.** Create a free Cloudflare account and add
    the domain as a zone (registering it with Cloudflare Registrar does this
    for you; otherwise change the registrar's nameservers to the two Cloudflare
-   gives you). Don't add records for the bare domain or `www.`: the deploy
-   creates them. The API's record (`api.`, pointing at the game server) goes
+   gives you). The site lives on the subdomain `crownroad.kettlefort.com`, so
+   the zone is `kettlefort.com` (registered with Cloudflare Registrar in
+   December 2026) and other games can get their own subdomains later. Don't
+   add a record for the site's hostname: the deploy creates it. The API's
+   record (for example `crownroad-api.`, pointing at the game server) goes
    in the same zone, set to **DNS only** (grey cloud) so Caddy keeps issuing
    its own certificate and the room relay's WebSockets go straight to the
    host.
 4. **Deploy.** Install Node.js, then run `scripts/release/deploy_site.sh`. It
    builds the site with `--strict` and runs Wrangler (pinned in the script),
    which asks you to sign in to Cloudflare in the browser the first time; in
-   CI, set `CLOUDFLARE_API_TOKEN` instead. It attaches the domain and `www.`
-   to the Worker as custom domains, and Cloudflare issues their certificates.
+   CI, set `CLOUDFLARE_API_TOKEN` instead. It attaches the domain to the Worker as a
+   custom domain (plus `www.` when the domain is a bare domain such as
+   `example.com`, not for a subdomain), and Cloudflare issues the
+   certificates.
    Rerun it after any site change. It's independent of the game server, so
    the site can go live before the server exists, as soon as the store
    consoles need its privacy URL.
 5. **Check it's live.**
 
    ```sh
-   curl -sI https://crownroad.game/ | grep -iE '^(HTTP|content-security-policy|strict-transport)'
-   curl -s  https://crownroad.game/.well-known/security.txt
-   curl -sI https://www.crownroad.game/ | grep -i '^location'
-   curl -s -o /dev/null -w '%{http_code}\n' https://crownroad.game/does-not-exist   # 404
+   curl -sI https://crownroad.kettlefort.com/ | grep -iE '^(HTTP|content-security-policy|strict-transport)'
+   curl -s  https://crownroad.kettlefort.com/.well-known/security.txt
+   curl -s -o /dev/null -w '%{http_code}\n' https://crownroad.kettlefort.com/does-not-exist   # 404
    ```
 
    Then paste the home page URL into a link-preview checker, such as the

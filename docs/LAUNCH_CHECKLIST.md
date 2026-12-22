@@ -3,7 +3,7 @@
 What is still needed to take accounts, cloud saves, sign-in and in-app
 purchases live. Do the steps in order; each depends on the ones before, mostly
 through the domain and the live server. `<domain>` stands for the API
-hostname, for example `api.crownroad.game`. Full setup notes are in
+hostname, for example `crownroad-api.kettlefort.com`. Full setup notes are in
 [DEPLOYMENT.md](DEPLOYMENT.md#account-sign-in).
 
 Already done and tested locally (2026-10-17):
@@ -170,13 +170,12 @@ What follows needs real accounts, a domain, a deployed server and phones.
     - Then change `legal_name` and `publisher_type` in `site/site.json`,
       update the privacy policy's and terms' effective date, and redo the
       tax forms (W-8BEN-E for the company).
-  - **Studio name: Kettlefort Games** (chosen 2026-12-17), the publisher
-    name for all your games. The website names the publisher as "Kettlefort
-    Games, operated by Jason Cheung" and the privacy policy names Jason
+  - **Business name: Kettlefort** (chosen 2026-12-17 as Kettlefort Games,
+    shortened 2026-12-19, registered with ASIC with a sole-trader ABN by
+    2026-12-22), the publisher name for all your games. The website names the
+    publisher as "Kettlefort, operated by Jason Cheung" and the privacy policy names Jason
     Cheung as the data controller (`site/site.json`: `legal_name`,
-    `trading_name`, `publisher_type` = `individual`). Using a name other than
-    your own for business in Australia needs it registered as a business name
-    with ASIC first (section 2). Apple still shows your legal name as the
+    `trading_name`, `publisher_type` = `individual`). Apple still shows your legal name as the
     seller; Play's developer name can be the studio name.
 - [x] ~~**Publisher: a company, not an individual.**~~ Decided 2026-11-04,
   reversed 2026-12-16 (above). The company route needs a registered Pty Ltd,
@@ -235,14 +234,10 @@ What follows needs real accounts, a domain, a deployed server and phones.
   W-8BEN-E), your Australian bank account, and a sole-trader ABN if you have
   one (section 1). Apple: Agreements, Tax, and Banking, with the Paid Apps
   Agreement. Google: the payments profile, shared by Play Console and AdMob.
-- [ ] **Register "Kettlefort Games" as a business name with ASIC**, before
-  the name is used publicly: before the website deploys (it names the studio)
-  and before it goes into a store's developer name. It needs an ABN first:
-  apply for a free sole-trader ABN at the Australian Business Register, then
-  register the name on ASIC Connect (a fee for 1 or 3 years). **[Check]**
-  the name is still free on ASIC's business name search before you apply.
-  Until it's registered, either hold the website deploy or remove
-  `trading_name` from `site/site.json` so the pages name only Jason Cheung.
+- [x] **Register "Kettlefort" as a business name with ASIC.** Done by
+  2026-12-22: a free sole-trader ABN from the Australian Business Register,
+  then the business name on ASIC. Renew the name before it lapses (1 or 3
+  years from registration).
 - [ ] **EU trader details.** Declare trader status in App Store Connect
   (Business) and Play Console (Account details) with the address, phone and
   email to publish (section 1). Without it, the stores stop offering the game

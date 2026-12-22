@@ -12,10 +12,10 @@ any edit.
 Placeholders in square brackets, such as `[publisher name]`, can't be filled
 from the repo. The publisher is an individual for now (decided 2026-12-16,
 [LAUNCH_CHECKLIST.md](../LAUNCH_CHECKLIST.md) section 1), trading as
-Kettlefort Games: `[publisher name]` is "Kettlefort Games, operated by
-Jason Cheung", as on the website (`site/site.json`). The App Store's seller
-name is always the legal name, Jason Cheung. Use the studio name only once
-it's registered with ASIC (checklist section 2).
+Kettlefort, a business name registered with ASIC: `[publisher name]` is
+"Kettlefort, operated by Jason Cheung", as on the website
+(`site/site.json`). The App Store's seller name is always the legal name,
+Jason Cheung. Play's developer name is "Kettlefort".
 
 ## What the copy is based on
 
@@ -131,7 +131,7 @@ Tower defense, Fantasy, Medieval, Offline. **[Check]** the exact tag names in
 Play Console → Store presence → Store settings.
 
 **Contact details:** email `[support email]`, website
-`https://crownroad.game/`. A phone number is optional.
+`https://crownroad.kettlefort.com/`. A phone number is optional.
 
 ## App Store
 
@@ -192,7 +192,7 @@ PLAY YOUR WAY
 
 Optional in-app purchases sell gold, food, relic shards and bundles. [Once ads are switched on, add: "You can also watch an optional ad for extra gold after a win or for food. Ads never play unless you choose one."]
 
-Terms of use: https://crownroad.game/terms
+Terms of use: https://crownroad.kettlefort.com/terms
 ```
 
 <!-- field: apple.keywords | limit: 100 bytes -->
@@ -236,18 +236,18 @@ The website in `site/src/` has four pages, served without the `.html` ending
 
 | Field | Store | URL |
 | --- | --- | --- |
-| Marketing URL | App Store | `https://crownroad.game/` |
-| Website | Google Play | `https://crownroad.game/` |
-| Support URL | App Store | `https://crownroad.game/support` |
-| Privacy policy URL | Both | `https://crownroad.game/privacy` |
-| Privacy choices URL (optional) | App Store | `https://crownroad.game/privacy#your-rights` |
-| Delete account URL (Data safety) | Google Play | `https://crownroad.game/support#delete-data` |
-| Terms of use | App Store custom EULA, or the description | `https://crownroad.game/terms` |
+| Marketing URL | App Store | `https://crownroad.kettlefort.com/` |
+| Website | Google Play | `https://crownroad.kettlefort.com/` |
+| Support URL | App Store | `https://crownroad.kettlefort.com/support` |
+| Privacy policy URL | Both | `https://crownroad.kettlefort.com/privacy` |
+| Privacy choices URL (optional) | App Store | `https://crownroad.kettlefort.com/privacy#your-rights` |
+| Delete account URL (Data safety) | Google Play | `https://crownroad.kettlefort.com/support#delete-data` |
+| Terms of use | App Store custom EULA, or the description | `https://crownroad.kettlefort.com/terms` |
 
 The game opens the same three pages from Settings → Account → **Privacy
 policy**, **Terms of use** and **Help and support** (`scripts/core/SiteLinks.cs`).
 
-`site/site.json` already has `"domain": "crownroad.game"`. The pages can't go
+`site/site.json` already has `"domain": "crownroad.kettlefort.com"`. The pages can't go
 live until `legal_name`, `support_email`, `governing_law` and
 `effective_date` are filled in.
 
@@ -753,7 +753,7 @@ A mid-campaign bundle of 2,500 gold and 80 food. Gold pays for troops, spells an
    a courage column, though spells cost mana; "Take up to six squads and five
    rites", though six slots are shared; "nineteen kinds of Rotbound soldier",
    though there are 59; and "host a LAN race", which the store copy leaves
-   out. The challenge share link (`https://crownroad.game/challenge/<code>`,
+   out. The challenge share link (`https://crownroad.kettlefort.com/challenge/<code>`,
    `DeepLinkHandler`) still has no page on the site, so it shows the 404
    page.
 

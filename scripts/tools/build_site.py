@@ -6,7 +6,7 @@ internal link, image, anchor, sitemap entry and page head resolves.
 
     python3 scripts/tools/build_site.py                  # preview build; unset values render as visible placeholders
     python3 scripts/tools/build_site.py --strict         # release build; fails until every required value is set
-    python3 scripts/tools/build_site.py --strict --domain crownroad.game
+    python3 scripts/tools/build_site.py --strict --domain crownroad.kettlefort.com
     python3 scripts/tools/build_site.py --serve          # build, then preview at http://localhost:8000
 
 Templates use {{key}} for values, <!--#include name.html --> for files in
@@ -35,7 +35,7 @@ PARTIALS = SRC / "_partials"
 CONFIG = SITE / "site.json"
 
 REQUIRED = {
-    "domain": "the public hostname, for example crownroad.game",
+    "domain": "the public hostname, for example crownroad.kettlefort.com",
     "legal_name": "the legal name of the person (or, later, the company) that publishes the game",
     "support_email": "a monitored inbox for players, privacy and security requests",
     "governing_law": "the jurisdiction whose law governs the terms, for example New South Wales, Australia",
@@ -123,7 +123,7 @@ def load_values(config_path: Path, strict: bool, expect_domain: str | None, prob
 
     domain = str(config.get("domain") or "").strip().lower()
     if domain and not DOMAIN_RE.match(domain):
-        problems.error(f"site.json: \"domain\" should be a bare hostname such as crownroad.game, not {domain!r}")
+        problems.error(f"site.json: \"domain\" should be a bare hostname such as crownroad.kettlefort.com, not {domain!r}")
     if domain:
         values["domain"] = domain
     if expect_domain and domain != expect_domain.strip().lower():

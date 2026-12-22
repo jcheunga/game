@@ -97,7 +97,7 @@ public partial class DeepLinkHandler : Node
 			return IsValidChallengeCode(code);
 		}
 
-		// URL format: https://crownroad.game/challenge/CH-01-PRS-1001
+		// URL format: https://crownroad.kettlefort.com/challenge/CH-01-PRS-1001
 		if (input.Contains("/challenge/", StringComparison.OrdinalIgnoreCase))
 		{
 			var idx = input.IndexOf("/challenge/", StringComparison.OrdinalIgnoreCase);
